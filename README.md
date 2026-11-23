@@ -33,7 +33,7 @@ You can install the latest release of `fellingdater` from
 
 ``` r
 # install.packages("pak")
-pak::pak("ropensci/fellingdater")
+# pak::pak("ropensci/fellingdater")
 ```
 
 or
@@ -76,7 +76,7 @@ remotes::install_github("ropensci/fellingdater")
 - **Visualization**: Display crossdating results with
   `trs_plot_dated()`, or individual series with `trs_plot_rwl()`
 
-### **Felling date estimation ** (`sw_*` functions):
+### **Felling date estimation**  (`sw_*` functions):
 
 The package’s primary focus is estimating felling dates from accurately
 dated tree-ring series with preserved sapwood (*sw*). When the
@@ -249,7 +249,7 @@ Please cite these papers when using the `fellingdater` package:
 > Patrick HOFFSUMMER 2020. The ups and downs of the building trade in a
 > medieval city: tree-ring data as proxies for economic, social and
 > demographic dynamics in Bruges (*c.* 1200 – 1500). *Dendrochronologia*
-> 64, 125773.  
+> 64, 125773.\
 > <https://doi.org/10.1016/j.dendro.2020.125773>
 
 ## Acknowledgements
