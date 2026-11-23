@@ -81,6 +81,21 @@ test_that("trs_remove with trim functionality", {
      expect_equal(nrow(result), 10)
 })
 
+test_that("trs_remove preserves NA edge rows unless trimming is requested", {
+     test_rwl <- create_test_rwl_with_na()
+
+     result <- trs_remove(test_rwl, series = "trs_1")
+     expect_equal(nrow(result), nrow(test_rwl))
+     expect_identical(rownames(result), rownames(test_rwl))
+     expect_identical(class(result), class(test_rwl))
+     expect_identical(result$trs_2, test_rwl$trs_2)
+
+     trimmed <- trs_remove(test_rwl, series = "trs_1", trim = TRUE)
+     expect_equal(nrow(trimmed), 10)
+     expect_identical(rownames(trimmed), as.character(1990:1999))
+     expect_identical(class(trimmed), class(test_rwl))
+})
+
 test_that("trs_remove input validation", {
      test_rwl <- create_test_rwl_remove()
 
@@ -90,11 +105,15 @@ test_that("trs_remove input validation", {
      # Test non-character series
      expect_error(
           trs_remove(test_rwl, series = 123),
-          "'series' must be a character vector"
+          "`series` must be a non-empty character vector"
+     )
+     expect_error(
+          trs_remove(test_rwl, series = character(0)),
+          "`series` must be a non-empty character vector"
      )
      expect_error(
           trs_remove(test_rwl, series = c("trs_1", 2)),
-          "The following series were not found.*2"
+          "Series.*2.*not found in dataframe"
      )
 
      # Test invalid rownames_to_years
@@ -110,11 +129,11 @@ test_that("trs_remove input validation", {
      # Test invalid trim parameter
      expect_error(
           trs_remove(test_rwl, "trs_1", trim = "yes"),
-          "'trim' must be a single logical value"
+          "`trim` must be a single logical value"
      )
      expect_error(
           trs_remove(test_rwl, "trs_1", trim = c(TRUE, FALSE)),
-          "'trim' must be a single logical value"
+          "`trim` must be a single logical value"
      )
 })
 
@@ -124,19 +143,19 @@ test_that("trs_remove missing series error", {
      # Test single missing series
      expect_error(
           trs_remove(test_rwl, series = "nonexistent"),
-          "The following series were not found.*nonexistent"
+          "Series.*nonexistent.*not found in dataframe"
      )
 
      # Test multiple missing series
      expect_error(
           trs_remove(test_rwl, series = c("missing1", "missing2")),
-          "The following series were not found.*missing1.*missing2.*"
+          "Series.*missing1.*missing2.*not found in dataframe"
      )
 
      # Test mix of existing and missing series
      expect_error(
           trs_remove(test_rwl, series = c("trs_1", "missing", "trs_2")),
-          "The following series were not found.*missing"
+          "Series.*missing.*not found in dataframe"
      )
 })
 

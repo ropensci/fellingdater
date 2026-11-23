@@ -2,24 +2,26 @@
 % Please edit documentation in R/trs_select.R
 \name{trs_select}
 \alias{trs_select}
-\title{Select series from an rwl-style data frame}
+\title{Select series from a data frame of tree-ring series}
 \usage{
 trs_select(x, series, trim = FALSE)
 }
 \arguments{
-\item{x}{A \code{data.frame} of class \code{"rwl"}, where each column is a tree-ring width series and rownames represent years.}
+\item{x}{A \code{data.frame} with tree-ring series in numeric columns. Row names
+must be numeric and represent calendar years. The \code{"rwl"} class is optional.}
 
 \item{series}{A character string or vector specifying the name(s) of the series (columns) to extract.}
 
 \item{trim}{Logical. If \code{TRUE}, leading and trailing all-NA rows are removed using \code{trs_trim()}.}
 }
 \value{
-A \code{data.frame} with the selected series.If \code{trim = TRUE}, leading and trailing all-NA rows are removed.
-If a single series is selected, returns a single-column data frame.
+A \code{data.frame} with the selected series. If \code{trim = TRUE}, leading
+and trailing all-NA rows are removed. If a single series is selected, the
+result is a single-column data frame.
 }
 \description{
-Extracts one or more tree-ring series (columns) from a data frame of class \code{"rwl"}.
-Optionally adds the rownames (assumed to be years) as a column.
+Extracts one or more tree-ring series (columns) from a data frame. The \code{"rwl"}
+class is optional.
 }
 \examples{
 rwl <- trs_pseudo_rwl(n_series = 5, series_length = 60, end_date = 2000)
