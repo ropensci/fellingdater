@@ -132,7 +132,7 @@ sw_sum <- function(
                          densfun = densfun,
                          cred_mass = cred_mass
                     )
-               pdf <- pdf[, -2] # remove column n_sapwood
+               pdf <- pdf[, c("year", "p")] # keep only year and probability
                colnames(pdf) <- c("year", keycode_i)
                pdf_matrix <-
                     merge(pdf_matrix, pdf, by = "year", all = TRUE)
