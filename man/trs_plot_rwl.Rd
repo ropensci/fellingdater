@@ -10,11 +10,16 @@ trs_plot_rwl(
   facet = FALSE,
   ncol = 1,
   color = NULL,
-  scale_y = "fixed"
+  alpha = 1,
+  linewidth = 0.5,
+  scale_y = "fixed",
+  highlight = NULL,
+  highlight_color = "red",
+  highlight_linewidth = 1
 )
 }
 \arguments{
-\item{x}{A \code{data.frame} (typically of class \code{'rwl'}) with multiple columns of ring-width values.
+\item{x}{A \code{data.frame} with tree-ring series in numeric columns.
 Row names must be numeric and represent calendar years.}
 
 \item{zscore}{Logical. If \code{TRUE}, the ring-width series are standardized to z-scores before plotting.
@@ -26,25 +31,43 @@ If \code{FALSE}, plots all series overlaid on the same plot. Defaults to \code{F
 \item{ncol}{Numeric. Number of columns for faceted plots (only used when \code{facet = TRUE}).
 Defaults to \code{1}.}
 
-\item{color}{Character string or vector specifying line color(s). When \code{NULL} and \code{facet = FALSE},
-each series gets a different color. When a single color is specified, all lines use that color.
-When a vector of colors is provided, each series gets the corresponding color. Defaults to \code{NULL}.}
+\item{color}{Character string or vector specifying line color(s). \code{NULL} (the default) is
+equivalent to specifying a single \code{"grey30"} color: all lines use that color, except a
+highlighted series (see \code{highlight}). When a vector of colors is provided, each series gets
+the corresponding color; its length must match the number of series in the data.}
+
+\item{alpha}{Numeric between 0 and 1. Opacity of the (non-highlighted) lines. Defaults to \code{1}.}
+
+\item{linewidth}{Numeric. Line width of the (non-highlighted) lines. Defaults to \code{0.5}.}
 
 \item{scale_y}{Character string specifying y-axis scaling for faceted plots.
 Options are "fixed", "free", "free_x", or "free_y". Defaults to \code{"fixed"}.}
+
+\item{highlight}{Character string or vector with the name(s) of one or more series (matching
+column names in \code{x}) to draw emphasized, using \code{highlight_color} and \code{highlight_linewidth}.
+Names that don't match any series in \code{x} are ignored. Defaults to \code{NULL} (no highlighting).}
+
+\item{highlight_color}{Character string. Color used for the highlighted series. Defaults to
+\code{"red"}.}
+
+\item{highlight_linewidth}{Numeric. Line width of the highlighted series. Defaults to \code{1}.}
 }
 \value{
 A \code{ggplot} object showing the plotted time series.
 }
 \description{
-Creates a line plot of all tree-ring series in an rwl dataframe,
-with optional z-score standardization and faceting options.
+Creates a line plot of all tree-ring series in an rwl-style dataframe,
+with optional z-score standardization, faceting, and highlighting of a
+specific series.
 }
 \details{
 The function assumes that the rwl dataframe is already calendar-dated with years as row names.
-When \code{facet = FALSE}, all series are plotted on the same axes with different colors.
+When \code{facet = FALSE}, all series are plotted on the same axes.
 When \code{facet = TRUE}, each series gets its own panel for easier individual inspection.
 When providing a vector of colors, the length must match the number of series in the data.
+When \code{highlight} is used together with a \code{color} vector or a single \code{color}, every series
+(including the highlighted one) gets its own entry in the plot legend, colored to match what
+is actually drawn.
 Required helper functions include: \code{\link{trs_trim}} and \code{\link{trs_zscore}}.
 
 Required packages: \strong{ggplot2}, \strong{plyr}, \strong{tidyr}, \strong{dplyr}
@@ -62,5 +85,8 @@ trs_plot_rwl(rwl_data, zscore = FALSE, facet = TRUE, ncol = 1)
 col_vec <- c("#0fa3b1", "#07beb8", "#3dccc7", "#68d8d6", "#9ceaef")
 trs_plot_rwl(rwl_data, color = c("tomato3", "navyblue", "forestgreen", "purple", "orange"))
 trs_plot_rwl(rwl_data, color = col_vec, zscore = FALSE)
+
+# Highlight a single series, fading the rest with alpha
+trs_plot_rwl(rwl_data, alpha = 0.3, highlight = colnames(rwl_data)[2])
 
 }
