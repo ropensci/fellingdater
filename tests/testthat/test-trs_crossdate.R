@@ -11,10 +11,23 @@ test_that("trs_crossdate basic functionality", {
 
   # Check required columns exist
   expected_cols <- c(
-    "series", "length", "first", "last", "reference",
-    "ref_first", "ref_last", "overlap", "r_pearson",
-    "t_St", "t_BP", "t_Ho", "sgc", "ssgc", "sgc_p",
-    "glk", "glk_p"
+    "series",
+    "length",
+    "first",
+    "last",
+    "reference",
+    "ref_first",
+    "ref_last",
+    "overlap",
+    "r_pearson",
+    "t_St",
+    "t_BP",
+    "t_Ho",
+    "sgc",
+    "ssgc",
+    "sgc_p",
+    "glk",
+    "glk_p"
   )
   expect_true(all(expected_cols %in% names(result)))
 })
@@ -24,8 +37,20 @@ test_that("trs_crossdate sliding window", {
   x <- trs_pseudo_rwl(n_series = 2, series_length = 50, end_date = 2000)
   y <- trs_pseudo_rwl(n_series = 3, series_length = 100, end_date = 2000)
 
-  result_sliding <- trs_crossdate(x, y, sliding = TRUE, pb = FALSE, min_overlap = 10)
-  result_fixed <- trs_crossdate(x, y, sliding = FALSE, pb = FALSE, min_overlap = 10)
+  result_sliding <- trs_crossdate(
+    x,
+    y,
+    sliding = TRUE,
+    pb = FALSE,
+    min_overlap = 10
+  )
+  result_fixed <- trs_crossdate(
+    x,
+    y,
+    sliding = FALSE,
+    pb = FALSE,
+    min_overlap = 10
+  )
 
   expect_true(nrow(result_sliding) >= nrow(result_fixed))
 })
@@ -36,11 +61,24 @@ test_that("trs_crossdate ranking and filtering", {
   y <- trs_pseudo_rwl(n_series = 5, series_length = 50, end_date = 2000)
 
   # Test ranking
-  result_ranked <- trs_crossdate(x, y, rank_by = "t_Ho", pb = FALSE, min_overlap = 10)
+  result_ranked <- trs_crossdate(
+    x,
+    y,
+    rank_by = "t_Ho",
+    pb = FALSE,
+    min_overlap = 10
+  )
   result_unranked <- trs_crossdate(x, y, pb = FALSE, min_overlap = 10)
 
   # Test top_n filtering
-  result_top3 <- trs_crossdate(x, y, top_n = 3, rank_by = "t_BP", pb = FALSE, min_overlap = 10)
+  result_top3 <- trs_crossdate(
+    x,
+    y,
+    top_n = 3,
+    rank_by = "t_BP",
+    pb = FALSE,
+    min_overlap = 10
+  )
 
   # Should have at most 3 results per series
   if (nrow(result_top3) > 0) {
@@ -62,4 +100,22 @@ test_that("trs_crossdate self-comparison", {
     self_matches <- result[result$series == result$reference, ]
     expect_true(nrow(self_matches) > 0)
   }
+})
+
+test_that("trs_crossdate is stable for dplR rwl-class inputs", {
+  x <- trs_pseudo_rwl(n_series = 2, series_length = c(50, 60), end_date = 2000)
+  y <- trs_pseudo_rwl(n_series = 2, series_length = c(75, 90), end_date = 2000)
+
+  result_rwl <- expect_no_warning(
+    trs_crossdate(x, y, min_overlap = 30, sliding = TRUE, pb = FALSE)
+  )
+  result_data_frame <- trs_crossdate(
+    as.data.frame(x),
+    as.data.frame(y),
+    min_overlap = 30,
+    sliding = TRUE,
+    pb = FALSE
+  )
+
+  expect_equal(result_rwl, result_data_frame)
 })

@@ -211,8 +211,9 @@ trs_crossdate <- function(
      x_years <- as.integer(rownames(x))
      y_years <- as.integer(rownames(y))
 
-     # Get descriptives for reference
-     y_stats <- dplR::rwl.stats(y)[, 1:3]
+     # rwl.stats() expects class "rwl"; convert explicitly to avoid dplR's
+     # warning when it has to coerce a plain data.frame itself.
+     y_stats <- dplR::rwl.stats(dplR::as.rwl(y))[, 1:3]
 
      # Pre-transform full series for efficiency
      transformed_data <- list()
