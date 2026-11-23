@@ -6,9 +6,13 @@
 #' @param x Output of [sw_interval()] with `hdi = FALSE`.
 #' @param area_fill Fill color for the area under fitted distribution.
 #' @param line_color Line color for the fitted distribution.
+#' @param alpha A `numeric` between 0 and 1, controlling the transparency of
+#'   the shaded areas under the curve (default = 0.3).
 #'
 #' @return  A ggplot-style graph, with calendar years on the X-axis and the
-#' probability (p) on the Y-axis.
+#' probability (p) on the Y-axis. The highest posterior density interval
+#' (HDI) is shown as a shaded area and a horizontal segment along the X-axis,
+#' with the median of the felling date distribution marked as a point.
 #' @examples
 #' tmp <- sw_interval(
 #'      n_sapwood = 10,
@@ -24,16 +28,18 @@
 #' @export
 #'
 sw_interval_plot <-
-     function(x,
-              area_fill = "tomato3",
-              line_color = "tomato3") {
+     function(x, area_fill = "tomato3", line_color = "tomato3", alpha = 0.3) {
           # input validation
-          if (!is.data.frame(x) || !all(c("year", "n_sapwood", "p") %in% names(x))) {
-               stop("Input must be a data.frame as returned by sw_interval(hdi = FALSE)")
+          if (
+               !is.data.frame(x) ||
+                    !all(c("year", "n_sapwood", "p") %in% names(x))
+          ) {
+               stop(
+                    "Input must be a data.frame as returned by sw_interval(hdi = FALSE)"
+               )
           }
           # to avoid notes in CMD check
           year <- NULL
-
 
           # extract attributes
           sw_data_p <- attributes(x)$sapwood_data
@@ -62,18 +68,23 @@ sw_interval_plot <-
           max_p <- max(df$p_model, na.rm = TRUE)
           lower_hdi <- hdi_p[[1]]
           upper_hdi <- hdi_p[[2]]
+          median_year <- attributes(x)$median_year
 
           # Prepare subset of data for HDI fill
           df_hdi <- df[df$year >= lower_hdi & df$year <= upper_hdi, ]
 
+          last_ring <- min(x$year, na.rm = TRUE)
+          ns <- min(x$n_sapwood)
           # filter NA values to avoid warnings
           df <- df[!is.na(df$p_model) & !is.na(df$year), ]
+          df_from_last <- df[df$year >= min(x$year, na.rm = TRUE), ]
+          df_to_last <- df[df$year <= min(x$year, na.rm = TRUE), ]
 
           p <- ggplot2::ggplot(data = df) +
                ggplot2::geom_line(
                     ggplot2::aes(x = year, y = p_model),
-                    color = "grey40",
-                    linewidth = 0.1
+                    color = "grey60",
+                    linewidth = 0.5
                ) +
                ggplot2::geom_area(
                     data = df_hdi,
@@ -83,32 +94,79 @@ sw_interval_plot <-
                     ),
                     fill = area_fill,
                     color = line_color,
-                    alpha = 0.3,
+                    alpha = alpha,
+                    linewidth = 1
+               ) +
+               ggplot2::geom_area(
+                    data = df_to_last,
+                    ggplot2::aes(x = year, y = p_model),
+                    fill = "grey85",
+                    alpha = alpha
+               ) +
+               ggplot2::geom_line(
+                    data = df_from_last,
+                    ggplot2::aes(x = year, y = p_model),
+                    color = line_color,
                     linewidth = 1
                ) +
                ggplot2::annotate(
                     "segment",
-                    x = lower_hdi, xend = upper_hdi,
-                    y = 0, yend = 0,
+                    x = lower_hdi,
+                    xend = upper_hdi,
+                    y = 0,
+                    yend = 0,
                     linewidth = 0.8
                ) +
                ggplot2::annotate(
+                    #sapwood rings
+                    "segment",
+                    x = last_ring - ns + 1,
+                    xend = last_ring,
+                    y = 0,
+                    yend = 0,
+                    linewidth = 1,
+                    color = "grey70"
+               ) +
+               ggplot2::annotate(
+                    # median
+                    "point",
+                    x = median_year,
+                    y = 0,
+                    shape = 16,
+                    size = 2
+               ) +
+               ggplot2::annotate(
+                    # last ring
+                    "point",
+                    x = min(x$year, na.rm = TRUE),
+                    y = -0.01 * max_p,
+                    shape = 25,
+                    size = 2,
+                    color = "black",
+                    fill = "black"
+               ) +
+               ggplot2::annotate(
                     "text",
-                    x = max(df$year, na.rm = TRUE), ,
+                    x = max(df$year, na.rm = TRUE),
                     y = max_p,
                     label = paste0(
-                         "date last measured ring: ",
+                         "date last ring: ",
                          min(x$year, na.rm = TRUE),
-                         "\nmeasured sapwood rings: ",
+                         "\nsapwood rings: ",
                          min(x$n_sapwood),
-                         "\nsapwood data: ",
-                         sw_data_p,
                          "\nmodel: ",
+                         sw_data_p,
+                         "\nfit: ",
                          densfun_p,
-                         "\nhdi: ",
-                         lower_hdi, " - ", upper_hdi,
-                         "\ncred. mass: ",
-                         round(100 * cred_mass_p), "%"
+                         "\nmedian: ",
+                         median_year,
+                         "\nhdi (",
+                         round(100 * cred_mass_p),
+                         "%): [",
+                         lower_hdi,
+                         " : ",
+                         upper_hdi,
+                         "]"
                     ),
                     hjust = 1,
                     vjust = 1
@@ -124,6 +182,10 @@ sw_interval_plot <-
                          ceiling(max(df$year, na.rm = TRUE) / 10) * 10,
                          10
                     )
+               ) +
+               ggplot2::scale_y_continuous(
+                    limits = c(-0.03 * max_p, 1.05 * max_p),
+                    expand = c(0, 0)
                ) +
                ggplot2::ylab("p") +
                ggplot2::xlab("calendar year")

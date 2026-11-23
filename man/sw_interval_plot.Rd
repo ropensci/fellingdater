@@ -4,7 +4,7 @@
 \alias{sw_interval_plot}
 \title{Plot function for the output of \code{\link[=sw_interval]{sw_interval()}}}
 \usage{
-sw_interval_plot(x, area_fill = "tomato3", line_color = "tomato3")
+sw_interval_plot(x, area_fill = "tomato3", line_color = "tomato3", alpha = 0.3)
 }
 \arguments{
 \item{x}{Output of \code{\link[=sw_interval]{sw_interval()}} with \code{hdi = FALSE}.}
@@ -12,10 +12,15 @@ sw_interval_plot(x, area_fill = "tomato3", line_color = "tomato3")
 \item{area_fill}{Fill color for the area under fitted distribution.}
 
 \item{line_color}{Line color for the fitted distribution.}
+
+\item{alpha}{A \code{numeric} between 0 and 1, controlling the transparency of
+the shaded areas under the curve (default = 0.3).}
 }
 \value{
 A ggplot-style graph, with calendar years on the X-axis and the
-probability (p) on the Y-axis.
+probability (p) on the Y-axis. The highest posterior density interval
+(HDI) is shown as a shaded area and a horizontal segment along the X-axis,
+with the median of the felling date distribution marked as a point.
 }
 \description{
 Returns a ggplot-style graph of the probability density function for the
