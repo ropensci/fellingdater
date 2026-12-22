@@ -1,6 +1,6 @@
 # Changelog
 
-## fellingdater (development version)
+## fellingdater 1.3.0 (2026-12-22)
 
 IMPROVEMENTS
 
