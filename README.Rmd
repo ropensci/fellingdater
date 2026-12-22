@@ -243,6 +243,16 @@ established R-apackages like [`dplR`](https://opendendro.org/r/).
 
 ## Academic papers citing `fellingdater`
 
+> Verschuren L., Haneca K., Oger C., Boone M.N., De Frenne P., Fraiture P., Labbas V., 
+> Matskovsky V., Meir L., Trouet V., Van Acker J., Verstraeten A. & Van den Bulcke J. 2026: 
+> Micro-CT enables collection-scale dendrochronological investigation of concealed wooden 
+> covers from medieval manuscripts, *Scientific Reports*. 
+> <https://doi.org/10.1038/s41598-026-81294-3>
+
+> Weterings K., Domínguez-Delmás M. & Dupré S. 2026: Legacy tree-ring dataset reveals
+> rapid use of panels in 17th-century Dutch and Flemish painting workshops, 
+> *npj Heritage Science* 14, 362. <https://doi.org/10.1038/s40494-026-02737-8>
+
 > Gmińska-Nowak B., Raczkowski J., Chlebus E. & Heussner K.-U. 2025: Cistercian heritage
 > in Pelplin, Poland. Dendrochronological dating of the covers of medieval codices, 
 > *Dendrochronologia* 94, 126439.<https://doi.org/10.1016/j.dendro.2025.126439>
