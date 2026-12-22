@@ -1,5 +1,41 @@
 # Changelog
 
+## fellingdater (development version)
+
+IMPROVEMENTS
+
+- [`sw_interval()`](https://ropensci.github.io/fellingdater/reference/sw_interval.md)
+  now reports the mode and median of the highest density interval (HDI).
+- [`sw_interval_plot()`](https://ropensci.github.io/fellingdater/reference/sw_interval_plot.md)
+  marks the median and last dated ring, shows the sapwood span and HDI,
+  and supports adjusting shaded-area transparency with `alpha`.
+- [`trs_plot_rwl()`](https://ropensci.github.io/fellingdater/reference/trs_plot_rwl.md)
+  gains `alpha` and `linewidth` controls and can highlight selected
+  series with configurable color and line width. By default, all series
+  use `"grey30"`.
+- [`trs_select()`](https://ropensci.github.io/fellingdater/reference/trs_select.md)
+  and
+  [`trs_remove()`](https://ropensci.github.io/fellingdater/reference/trs_remove.md)
+  support data frames with or without the `"rwl"` class and avoid
+  unintended edge-row trimming when subsetting `"rwl"` objects.
+
+BUG FIXES
+
+- [`sw_interval()`](https://ropensci.github.io/fellingdater/reference/sw_interval.md)
+  now errors when `n_sapwood` is missing, rather than returning a
+  missing value.
+- [`sw_sum()`](https://ropensci.github.io/fellingdater/reference/sw_sum.md)
+  selects the year and probability columns by name, so additional
+  columns in interval results do not affect summaries.
+- [`trs_crossdate()`](https://ropensci.github.io/fellingdater/reference/trs_crossdate.md)
+  explicitly converts reference data for
+  [`dplR::rwl.stats()`](https://rdrr.io/pkg/dplR/man/rwl.stats.html),
+  avoiding a coercion warning and ensuring consistent results for
+  `"rwl"` and plain data-frame inputs.
+- [`trs_plot_dated()`](https://ropensci.github.io/fellingdater/reference/trs_plot_dated.md)
+  validates its plotting arguments, including scalar types and valid
+  numeric ranges.
+
 ## fellingdater 1.2.1 (2026-04-14)
 
 IMPROVEMENTS

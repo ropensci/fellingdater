@@ -1,8 +1,7 @@
-# Select series from an rwl-style data frame
+# Select series from a data frame of tree-ring series
 
-Extracts one or more tree-ring series (columns) from a data frame of
-class `"rwl"`. Optionally adds the rownames (assumed to be years) as a
-column.
+Extracts one or more tree-ring series (columns) from a data frame. The
+`"rwl"` class is optional.
 
 ## Usage
 
@@ -14,8 +13,9 @@ trs_select(x, series, trim = FALSE)
 
 - x:
 
-  A `data.frame` of class `"rwl"`, where each column is a tree-ring
-  width series and rownames represent years.
+  A `data.frame` with tree-ring series in numeric columns. Row names
+  must be numeric and represent calendar years. The `"rwl"` class is
+  optional.
 
 - series:
 
@@ -29,9 +29,9 @@ trs_select(x, series, trim = FALSE)
 
 ## Value
 
-A `data.frame` with the selected series.If `trim = TRUE`, leading and
-trailing all-NA rows are removed. If a single series is selected,
-returns a single-column data frame.
+A `data.frame` with the selected series. If `trim = TRUE`, leading and
+trailing all-NA rows are removed. If a single series is selected, the
+result is a single-column data frame.
 
 ## Examples
 

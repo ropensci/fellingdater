@@ -26,6 +26,11 @@ Useful links:
 **Maintainer**: Kristof Haneca <Kristof.Haneca@vlaanderen.be>
 ([ORCID](https://orcid.org/0000-0002-7719-8305)) \[copyright holder\]
 
+Authors:
+
+- Kristof Haneca <Kristof.Haneca@vlaanderen.be>
+  ([ORCID](https://orcid.org/0000-0002-7719-8305)) \[copyright holder\]
+
 Other contributors:
 
 - Koen Van Daele ([ORCID](https://orcid.org/0000-0002-8153-2978))

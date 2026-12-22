@@ -50,9 +50,9 @@
 ## Tree-ring data manipulation
 
 - [`trs_select()`](https://ropensci.github.io/fellingdater/reference/trs_select.md)
-  : Select series from an rwl-style data frame
+  : Select series from a data frame of tree-ring series
 - [`trs_remove()`](https://ropensci.github.io/fellingdater/reference/trs_remove.md)
-  : Removes one or more series from an rwl-style data frame
+  : Remove series from a data frame of tree-ring series
 - [`trs_trim()`](https://ropensci.github.io/fellingdater/reference/trs_trim.md)
   : Trim leading and trailing rows with only NA values from a tree-ring
   data frame

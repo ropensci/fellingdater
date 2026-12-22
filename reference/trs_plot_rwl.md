@@ -1,7 +1,8 @@
 # Plot all series in a tree-ring width dataframe
 
-Creates a line plot of all tree-ring series in an rwl dataframe, with
-optional z-score standardization and faceting options.
+Creates a line plot of all tree-ring series in an rwl-style dataframe,
+with optional z-score standardization, faceting, and highlighting of a
+specific series.
 
 ## Usage
 
@@ -12,7 +13,12 @@ trs_plot_rwl(
   facet = FALSE,
   ncol = 1,
   color = NULL,
-  scale_y = "fixed"
+  alpha = 1,
+  linewidth = 0.5,
+  scale_y = "fixed",
+  highlight = NULL,
+  highlight_color = "red",
+  highlight_linewidth = 1
 )
 ```
 
@@ -20,9 +26,8 @@ trs_plot_rwl(
 
 - x:
 
-  A `data.frame` (typically of class `'rwl'`) with multiple columns of
-  ring-width values. Row names must be numeric and represent calendar
-  years.
+  A `data.frame` with tree-ring series in numeric columns. Row names
+  must be numeric and represent calendar years.
 
 - zscore:
 
@@ -42,16 +47,42 @@ trs_plot_rwl(
 
 - color:
 
-  Character string or vector specifying line color(s). When `NULL` and
-  `facet = FALSE`, each series gets a different color. When a single
-  color is specified, all lines use that color. When a vector of colors
-  is provided, each series gets the corresponding color. Defaults to
-  `NULL`.
+  Character string or vector specifying line color(s). `NULL` (the
+  default) is equivalent to specifying a single `"grey30"` color: all
+  lines use that color, except a highlighted series (see `highlight`).
+  When a vector of colors is provided, each series gets the
+  corresponding color; its length must match the number of series in the
+  data.
+
+- alpha:
+
+  Numeric between 0 and 1. Opacity of the (non-highlighted) lines.
+  Defaults to `1`.
+
+- linewidth:
+
+  Numeric. Line width of the (non-highlighted) lines. Defaults to `0.5`.
 
 - scale_y:
 
   Character string specifying y-axis scaling for faceted plots. Options
   are "fixed", "free", "free_x", or "free_y". Defaults to `"fixed"`.
+
+- highlight:
+
+  Character string or vector with the name(s) of one or more series
+  (matching column names in `x`) to draw emphasized, using
+  `highlight_color` and `highlight_linewidth`. Names that don't match
+  any series in `x` are ignored. Defaults to `NULL` (no highlighting).
+
+- highlight_color:
+
+  Character string. Color used for the highlighted series. Defaults to
+  `"red"`.
+
+- highlight_linewidth:
+
+  Numeric. Line width of the highlighted series. Defaults to `1`.
 
 ## Value
 
@@ -61,10 +92,13 @@ A `ggplot` object showing the plotted time series.
 
 The function assumes that the rwl dataframe is already calendar-dated
 with years as row names. When `facet = FALSE`, all series are plotted on
-the same axes with different colors. When `facet = TRUE`, each series
-gets its own panel for easier individual inspection. When providing a
-vector of colors, the length must match the number of series in the
-data. Required helper functions include:
+the same axes. When `facet = TRUE`, each series gets its own panel for
+easier individual inspection. When providing a vector of colors, the
+length must match the number of series in the data. When `highlight` is
+used together with a `color` vector or a single `color`, every series
+(including the highlighted one) gets its own entry in the plot legend,
+colored to match what is actually drawn. Required helper functions
+include:
 [`trs_trim`](https://ropensci.github.io/fellingdater/reference/trs_trim.md)
 and
 [`trs_zscore`](https://ropensci.github.io/fellingdater/reference/trs_zscore.md).
@@ -82,8 +116,6 @@ trs_plot_rwl(rwl_data, zscore = TRUE, facet = FALSE)
 
 # Faceted plot with raw values
 trs_plot_rwl(rwl_data, zscore = FALSE, facet = TRUE, ncol = 1)
-#> Ignoring unknown labels:
-#> • colour : ""
 
 
 # Custom colors for each series
@@ -91,5 +123,9 @@ col_vec <- c("#0fa3b1", "#07beb8", "#3dccc7", "#68d8d6", "#9ceaef")
 trs_plot_rwl(rwl_data, color = c("tomato3", "navyblue", "forestgreen", "purple", "orange"))
 
 trs_plot_rwl(rwl_data, color = col_vec, zscore = FALSE)
+
+
+# Highlight a single series, fading the rest with alpha
+trs_plot_rwl(rwl_data, alpha = 0.3, highlight = colnames(rwl_data)[2])
 
 ```

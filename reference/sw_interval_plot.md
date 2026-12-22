@@ -7,7 +7,7 @@ felling date range, as computed by
 ## Usage
 
 ``` r
-sw_interval_plot(x, area_fill = "tomato3", line_color = "tomato3")
+sw_interval_plot(x, area_fill = "tomato3", line_color = "tomato3", alpha = 0.3)
 ```
 
 ## Arguments
@@ -26,10 +26,18 @@ sw_interval_plot(x, area_fill = "tomato3", line_color = "tomato3")
 
   Line color for the fitted distribution.
 
+- alpha:
+
+  A `numeric` between 0 and 1, controlling the transparency of the
+  shaded areas under the curve (default = 0.3).
+
 ## Value
 
 A ggplot-style graph, with calendar years on the X-axis and the
-probability (p) on the Y-axis.
+probability (p) on the Y-axis. The highest posterior density interval
+(HDI) is shown as a shaded area and a horizontal segment along the
+X-axis, with the median of the felling date distribution marked as a
+point.
 
 ## Examples
 

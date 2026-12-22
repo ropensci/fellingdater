@@ -68,10 +68,10 @@ rownames(y) <- years
 sync_growth <- sgc_for_plot(x, y)
 head(sync_growth)
 #>      sgc_logi ssgc_logi year
-#> 1950     TRUE     FALSE 1950
-#> 1951     TRUE     FALSE 1951
-#> 1952     TRUE     FALSE 1952
-#> 1953     TRUE     FALSE 1953
+#> 1950    FALSE     FALSE 1950
+#> 1951    FALSE     FALSE 1951
+#> 1952    FALSE     FALSE 1952
+#> 1953    FALSE     FALSE 1953
 #> 1954     TRUE     FALSE 1954
-#> 1955    FALSE     FALSE 1955
+#> 1955     TRUE     FALSE 1955
 ```

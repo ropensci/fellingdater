@@ -34,13 +34,15 @@ The latest developing version is hosted on
 installed locally:
 
 ``` r
+
 # install.packages("pak")
-pak::pak("ropensci/fellingdater")
+# pak::pak("ropensci/fellingdater")
 ```
 
 or
 
 ``` r
+
 install.packages("fellingdater", repos = "https://ropensci.r-universe.dev")
 ```
 
@@ -50,10 +52,12 @@ In the following example the combined felling date range for a set of
 five dated tree-ring series is computed:
 
 ``` r
+
 library(fellingdater)
 ```
 
 ``` r
+
 ## a data set where all series have partially preserved sapwood:
 sw_combine(sw_example1, plot = TRUE)
 ```
@@ -69,6 +73,7 @@ range, was published by [Hollstein
 (1980)](https://search.worldcat.org/nl/title/6391864) :
 
 ``` r
+
 sw_model("Hollstein_1980", plot = TRUE)
 ```
 
@@ -96,6 +101,7 @@ distribution, typically 95%, such that every point inside the interval
 has higher credibility than any point outside the interval.
 
 ``` r
+
 sw_interval(
      n_sapwood = 10,
      last = 1234,
@@ -104,8 +110,8 @@ sw_interval(
      sw_data = "Wazny_1990",
      densfun = "lognormal"
 )
-#>   lower upper         p
-#> 1  1234  1250 0.9611793
+#>   lower upper         p mode median
+#> 1  1234  1250 0.9611793 1238   1240
 ```
 
 When `hdi = FALSE`, a matrix is returned with scaled *p*-values for each
@@ -115,6 +121,7 @@ The results of this procedure can be visualized by setting
 `plot = TRUE`.
 
 ``` r
+
 # 10 sapwood rings observed and the Wazny 1990 sapwood model:
 sw_interval(
      n_sapwood = 10,
@@ -136,6 +143,7 @@ The
 reports estimates of the felling date (fd) range for individual series.
 
 ``` r
+
 tmp <- data.frame(
      id = c("aaa", "bbb", "ccc"),
      swr = c(10, 11, 12),
@@ -185,6 +193,7 @@ parameters of the
 function. In the example below, the numeric output is returned:
 
 ``` r
+
 sw_example0
 #>      trs  end swr  bark
 #> 1 trs_01 1000   5 FALSE
@@ -217,8 +226,8 @@ output_comb[-1]
 #> [1] 0.954
 #> 
 #> $hdi_model
-#>   lower upper         p
-#> 1     6    34 0.9561277
+#>   lower upper         p mode median
+#> 1     6    34 0.9561277   14     17
 #> 
 #> $hdi_combine
 #>   lower upper         p
@@ -250,6 +259,7 @@ A data set with 5 tree-ring series, one of which has an exact felling
 date (waney edge present):
 
 ``` r
+
 sw_example2
 #>   series last n_sapwood waneyedge
 #> 1 trs_06 1000         5     FALSE
@@ -269,6 +279,7 @@ A data set where all tree-ring series have been measured up to the waney
 edge:
 
 ``` r
+
 sw_combine(sw_example3, plot = TRUE)
 ```
 
@@ -280,6 +291,7 @@ An attempt to compute a common felling date for a group of tree-ring
 series, all including partially preserved sapwood:
 
 ``` r
+
 sw_combine(sw_example4, plot = TRUE)
 ```
 
@@ -297,6 +309,7 @@ When no sapwood rings are observed and measured, only an
 determined:
 
 ``` r
+
 sw_combine(sw_example5, plot = TRUE)
 ```
 
@@ -313,6 +326,7 @@ A smoother for the SPD is plotted as well. The dots represent exact
 felling dates (i.e., series with waney edge).
 
 ``` r
+
 spd7 <- sw_sum(sw_example7, plot = FALSE)
 #> --> 1 series without sapwood rings or waney edge detected
 #>         and removed from the data set
@@ -331,6 +345,7 @@ provides an overview of all published sapwood data sets distributed with
 this package.
 
 ``` r
+
 sw_data_overview()
 #>  [1] "Brathen_1982"     "Hollstein_1980"   "Miles_1997_NM"    "Miles_1997_SC"   
 #>  [5] "Miles_1997_WBC"   "Pilcher_1987"     "Sohar_2012_ELL_c" "Sohar_2012_ELL_t"
@@ -350,6 +365,7 @@ the
 function.
 
 ``` r
+
 sw_data_info("Pilcher_1987")
 #> $data
 #> [1] "Pilcher_1987"
@@ -375,6 +391,7 @@ A graphical representation of a sapwood data set is provided by the
 function.
 
 ``` r
+
 tmp <- sw_model(
      sw_data = "Sohar_2012_ELL_c",
      densfun = "lognormal",
@@ -392,6 +409,7 @@ sw_model_plot(tmp,
 ![](getting_started_files/figure-html/model-1.png)
 
 ``` r
+
 
 sw_data_info("Sohar_2012_ELL_c")
 #> $data
@@ -426,6 +444,7 @@ should be one of:
 The credible interval should be a value between 0 and 1.
 
 ``` r
+
 sw_model("Wazny_1990", densfun = "gamma", cred_mass = .90, plot = TRUE)
 #> Warning in densfun(x, parm[1], parm[2], ...): NaNs produced
 ```
@@ -462,6 +481,7 @@ The ring width measurement, in different formats, are converted to a
 `data.frame`.
 
 ``` r
+
 Doel1 <- system.file("extdata", "DOEL1.fh", package = "fellingdater")
 
 Doel1_trs <- read_fh(Doel1, verbose = FALSE)
@@ -490,6 +510,7 @@ HEADER fields in the .fh file are returned as a `data.frame`, instead of
 the ring-width measurements.
 
 ``` r
+
 read_fh(Doel1, verbose = FALSE, header = TRUE)
 #>     series data_type         chrono_members species first last length n_sapwood
 #> 1   K1_091    Single                   <NA>    QUSP  1158 1292    135        15
@@ -552,6 +573,7 @@ The `data.frame` with the HEADER fields can then be used as input for
 the sw_functions:
 
 ``` r
+
 Doel1_header <- read_fh(Doel1, verbose = FALSE, header = TRUE)
 
 Doel1_header |>
@@ -575,6 +597,7 @@ However, leaving out the tree-ring series of the keelplank (series
 frame elements could share a common felling date:
 
 ``` r
+
 Doel1_header |>
      dplyr::mutate(waneyedge = dplyr::if_else(grepl("wk", waneyedge, ignore.case = TRUE),
           TRUE, FALSE
@@ -622,6 +645,7 @@ The correlation values computed are:
   (1980)](https://search.worldcat.org/nl/title/6391864) algorithm
 
 ``` r
+
 Doel1 <- system.file("extdata", "DOEL1.fh", package = "fellingdater")
 
 Doel1_trs <- read_fh(Doel1, verbose = FALSE)

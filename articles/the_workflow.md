@@ -45,13 +45,13 @@ known in which growing season each growth ring has been laid down by the
 parent tree. In archaeological, architectural of art-historical studies,
 the primary objective of a dendrochronological survey is to ascertain an
 accurate estimate of the **felling date** (or dying-off) of the parent
-tree from which the timber originates (Haneca, Cufar, and Beeckman 2009;
+tree from which the timber originates (Haneca et al. 2009;
 Domínguez-Delmás 2020; Tegel et al. 2022). This felling date is the
 closest related and datable event to the creation of the wooden object
 or construction. These precisely dated events serves as the basis for
 narratives on various aspects, such as timber selection, craftsmanship,
 workshop practices, trade, provenance, and historical forest management
-(Domínguez-Delmás, Daly, and Haneca 2023).
+(Domínguez-Delmás et al. 2023).
 
 The exact felling date can be inferred from the calendar year assigned
 to the most recently formed tree ring prior to the felling or death of
@@ -94,24 +94,23 @@ or waney edge.
 
 Many descriptive statistics and statistical models have been published
 to establish accurate estimates of the expected number of sapwood ring
-(Edvardsson et al. 2022; Bleicher et al. 2020; Rybnicek, Vavrik, and
-Hubeny 2006; Pilcher 1987; Hollstein 1965, 1980; Wazny 1990; Miles 1997;
-Sohar, Vitas, and Läänelaid 2012; Bräthen 1982; Haneca, Cufar, and
-Beeckman 2009; Hughes, Milsom, and Leggett 1981; Jevšenak et al. 2019;
-Hillam, Morgan, and Tyers 1987; Gjerdrum 2013; Shindo et al. 2024).
-These models are based on counts of sapwood rings from living and
-historical timber and often rely on log-transformation of the original
-data, or use regression models including additional variables such as
-mean ring width, the cambial age of the tree or a combination of both.
-These statistical procedures report the expected minimal and maximal
-number of sapwood rings, usually within 95% a confidence interval, but
-have also been presented in a wide variety of ways and differ among
-laboratories and dendrochronologists. A standardized methodology for
-reporting felling dates is therefore hampered by this variety in
-statistical approaches. This variety in methodology and reporting comes
-even more to the surface when tree-ring dates of multiple elements from
-a single object, construction or building phase are combined into a
-single felling date for the whole ensemble. The goal of such a mutual
+(Edvardsson et al. 2022; Bleicher et al. 2020; Rybnicek et al. 2006;
+Pilcher 1987; Hollstein 1965, 1980; Wazny 1990; Miles 1997; Sohar et al.
+2012; Bräthen 1982; Haneca et al. 2009; Hughes et al. 1981; Jevšenak et
+al. 2019; Hillam et al. 1987; Gjerdrum 2013; Shindo et al. 2024). These
+models are based on counts of sapwood rings from living and historical
+timber and often rely on log-transformation of the original data, or use
+regression models including additional variables such as mean ring
+width, the cambial age of the tree or a combination of both. These
+statistical procedures report the expected minimal and maximal number of
+sapwood rings, usually within 95% a confidence interval, but have also
+been presented in a wide variety of ways and differ among laboratories
+and dendrochronologists. A standardized methodology for reporting
+felling dates is therefore hampered by this variety in statistical
+approaches. This variety in methodology and reporting comes even more to
+the surface when tree-ring dates of multiple elements from a single
+object, construction or building phase are combined into a single
+felling date for the whole ensemble. The goal of such a mutual
 interpretation of the individual felling dates is to refine the range of
 the felling date, but also to check or test whether these dated
 tree-ring series/wooden elements could indeed represent one single event
@@ -128,11 +127,12 @@ software for calibration and analysis of radiocarbon dates and related
 archaeological and chronological information (Bronk Ramsey 2009:
 <https://c14.arch.ox.ac.uk/oxcalhelp/Sapwood.html>). Tree-ring analyses,
 on the other hand, relies on a growing set of R-packages, with the
-‘*Dendrochronology Program Library in R*’ (Bunn 2008, 2010; Bunn et al.
-2022), the `dplR`-package, at its core (see <https://opendendro.org/>,
-Bunn, Anchukaitis, and Swetnam 2022). Yet, the Bayesian methodology to
-establish sapwood estimates and felling dates was so far not available
-as a suite of functions in R (R Core Team 2022).
+‘*Dendrochronology Program Library in R*’ (Bunn 2008, 2010; Bunn,
+Korpela, et al. 2022), the `dplR`-package, at its core (see
+<https://opendendro.org/>, Bunn, Anchukaitis, et al. 2022). Yet, the
+Bayesian methodology to establish sapwood estimates and felling dates
+was so far not available as a suite of functions in R (R Core Team
+2022).
 
 In order to facilitate and standardize the reporting, interpretation and
 combination of felling dates from historical timbers and objects, the
@@ -141,9 +141,9 @@ document the methodology to establish a felling date – for a single
 timber or a group of timbers – making the whole procedure reproducible
 and assists in building standardized workflows when applied to large
 datasets of historical tree-ring series originating from geographically
-distinct regions (e.g. Haneca, Debonne, and Hoffsummer 2020). The
-package is designed to offer several functions that are related to each
-step in the (generalized) workflow when analysing tree-ring series from
+distinct regions (e.g. Haneca et al. 2020). The package is designed to
+offer several functions that are related to each step in the
+(generalized) workflow when analysing tree-ring series from
 (pre-)historical objects or constructions ([Fig. 2](#fig-workflow)).
 
 ![Fig. 2: A generalized workflow and related functions, for inferring
@@ -180,6 +180,7 @@ the model is visualized as a ggplot-style graph (Wickham 2016) ([Fig.
 3](#fig-sw-model)).
 
 ``` r
+
 # The function `sw_data_overview()` returns an overview of all available sapwood datasets
 # distributed with the package:
 sw_data_overview()
@@ -244,6 +245,7 @@ The latest version of the package is hosted on
 installed locally:
 
 ``` r
+
 # install.packages("pak")
 pak::pak("ropensci/fellingdater")
 ```
@@ -251,6 +253,7 @@ pak::pak("ropensci/fellingdater")
 or
 
 ``` r
+
 install.packages("fellingdater", repos = "https://ropensci.r-universe.dev")
 ```
 
@@ -283,6 +286,7 @@ timbers from a medieval ship DOEL1 (Haneca and Daly 2014) is read with
 [`read_fh()`](https://ropensci.github.io/fellingdater/reference/read_fh.md).
 
 ``` r
+
 Doel1 <- system.file("extdata", "DOEL1.fh", package = "fellingdater")
 
 # When header = TRUE, the get_header() function is triggered and HEADER fields 
@@ -357,6 +361,7 @@ The correlation values computed are:
   (1980).
 
 ``` r
+
 Doel1_trs <- read_fh(Doel1, header = FALSE)
 Hollstein_crn <- read_fh("Hollstein80.fh", header = FALSE)
 
@@ -397,6 +402,7 @@ Note that the more sapwood rings that have been measured, the more
 probability mass is assigned to the tails of the sapwood model.
 
 ``` r
+
 # 10 sapwood rings observed and the Wazny 1990 sapwood model:
 
 interval <- sw_interval(
@@ -429,6 +435,7 @@ The column `felling_date` in the `data.frame` that is returned, reports
 the felling date in verbatim.
 
 ``` r
+
 df <- data.frame(id = c("trs1", "trs2", "trs3"),
                  swr = c(10, 11, 12),
                  waneyedge = c(FALSE, FALSE, TRUE),
@@ -497,6 +504,7 @@ agreement indexes of all individual series and the overall model are
 high and above the critical threshold of 60%.
 
 ``` r
+
 sw_example2
 #>   series last n_sapwood waneyedge
 #> 1 trs_11 1000         5     FALSE
@@ -539,6 +547,7 @@ particular example, probably two or three separate felling events are
 present.
 
 ``` r
+
 sw_example4
 #>   series last n_sapwood waneyedge
 #> 1 trs_21 1000         5     FALSE
@@ -585,6 +594,7 @@ range. Therefore exact felling dates are plotted separately on top of
 the SPD ([Fig. 6](#fig-sw-sum)).
 
 ``` r
+
 sum <- sw_sum(sw_example7)
 
 sw_sum_plot(sum, dot_size = 2, dot_shape = 25)
@@ -640,7 +650,7 @@ allowing me to significantly improve the quality of the package.
 ## References
 
 Baillie, M. G. L. 1995. *A Slice Through Time. Dendrochronology and
-Precision Dating*. London: B.T. Batsford Ltd.
+Precision Dating*. B.T. Batsford Ltd.
 
 Baillie, M. G. L., and J. R. Pilcher. 1973. “A Simple Crossdating
 Program for Tree-Ring Research.” *Tree-Ring Bulletin* 33: 7–14.
@@ -652,7 +662,7 @@ Method for Sapwood Estimation.” *Dendrochronologia* 64 (December):
 Bräthen, A. 1982. “A Tree-Ring Chronology from the Western Part of
 Sweden. Sapwood and a Dating Problem.” In *Second Nordic Conference on
 the Application of Scientific Methods in Archaeology, PACT 7(1)*, edited
-by T. Hackens and V. Mejdahl, 27–35.
+by T. Hackens and V. Mejdahl.
 
 Brewer, P., and D. Murphy. 2011. “Summary of Dendro Data Formats
 (Published as Supplementary Material for Brewer, Murphy & Jansma, 2011.
@@ -663,34 +673,34 @@ Bronk Ramsey, C. 1995. “Radiocarbon Calibration and Analysis of
 Stratigraphy: The OxCal Program.” *Radiocarbon* 37 (2): 425–30.
 <https://doi.org/10.1017/S0033822200030903>.
 
-———. 2009. “Bayesian Analysis of Radiocarbon Dates.” *Radiocarbon* 51
-(1): 337–60. <https://doi.org/10.2458/rc.v51i1.3494>.
+Bronk Ramsey, C. 2009. “Bayesian Analysis of Radiocarbon Dates.”
+*Radiocarbon* 51 (1): 337–60. <https://doi.org/10.2458/rc.v51i1.3494>.
 
-———. 2017. “Methods for Summarizing Radiocarbon Datasets.” *Radiocarbon*
-59 (6): 1809–33. <https://doi.org/10.1017/RDC.2017.108>.
+Bronk Ramsey, C. 2017. “Methods for Summarizing Radiocarbon Datasets.”
+*Radiocarbon* 59 (6): 1809–33. <https://doi.org/10.1017/RDC.2017.108>.
 
-Bunn, A. G. 2008. “A Dendrochronology Program Library in R (dplR).”
+Bunn, A. G. 2008. “A Dendrochronology Program Library in r (dplR).”
 *Dendrochronologia* 26 (2): 115–24.
 <https://doi.org/10.1016/j.dendro.2008.01.002>.
 
-———. 2010. “Statistical and Visual Crossdating in R Using the dplR
-Library.” *Dendrochronologia* 28 (4): 251–58.
+Bunn, A. G. 2010. “Statistical and Visual Crossdating in r Using the
+dplR Library.” *Dendrochronologia* 28 (4): 251–58.
 <https://doi.org/10.1016/j.dendro.2009.12.001>.
 
 Bunn, A. G., K. Anchukaitis, and T. L. Swetnam. 2022. *OpenDendro
 Webpages & Code*. Zenodo. <https://doi.org/10.5281/ZENODO.6110786>.
 
-Bunn, A. G., M. Korpela, F. Biondi, F. Campelo, P. Mérain, F. Qeadan,
-and C. Zang. 2022. *dplR: Dendrochronology Program Library in r. R
-Package Version 1.7.4*. <https://CRAN.R-project.org/package=dplR>.
+Bunn, A. G., M. Korpela, F. Biondi, et al. 2022. *dplR: Dendrochronology
+Program Library in r. R Package Version 1.7.4*.
+<https://CRAN.R-project.org/package=dplR>.
 
 Buras, A., and M. Wilmking. 2015. “Correcting the Calculation of
 Gleichläufigkeit.” *Dendrochronologia* 34: 29–30.
 <https://doi.org/10.1016/j.dendro.2015.03.003>.
 
 Crema, E. R., and A. Bevan. 2020. “Inference from Large Sets of
-Radiocarbon Dates: Software and Methods.” *Radiocarbon*, October, 1–17.
-<https://doi.org/10.1017/RDC.2020.95>.
+Radiocarbon Dates: Software and Methods.” *Radiocarbon*, October 6,
+1–17. <https://doi.org/10.1017/RDC.2020.95>.
 
 Domínguez-Delmás, M. 2020. “Seeing the Forest for the Trees: New
 Approaches and Challenges for Dendroarchaeology in the 21st Century.”
@@ -709,7 +719,7 @@ https://doi.org/<https://doi.org/10.1007/BF02741777>.
 
 Edvardsson, J., K. Rögnvaldsson, E. D. Helgadóttir, H. Linderson, and B.
 Hrafnkelsson. 2022. “A Statistical Model for the Prediction of the
-Number of Sapwood Rings in Scots Pine (Pinus Sylvestris L.).”
+Number of Sapwood Rings in Scots Pine (Pinus Sylvestris l.).”
 *Dendrochronologia* 74: 125963.
 <https://doi.org/10.1016/j.dendro.2022.125963>.
 
@@ -745,10 +755,9 @@ Dating of Short Ring Sequences.” *BAR International Series* 333: 165–85.
 Hollstein, E. 1965. “Jahrringchronologische Datierung von Eichenhölzern
 Ohne Waldkante.” *Bonner Jahrbücher* 165: 12–27.
 
-———. 1980. *Mitteleuropäische Eichenchronologie: Trierer
+Hollstein, E. 1980. *Mitteleuropäische Eichenchronologie: Trierer
 Dendrochronologische Forschungen Zur Archäologie Und Kunstgeschichte*.
-Trierer Grabungen Und Forschungen 11. Mainz am Rhein: Verlag Phillipp
-von Zabern.
+Trierer Grabungen Und Forschungen 11. Verlag Phillipp von Zabern.
 
 Huber, B. 1943. “Über Die Sicherheit Jahrringchronologische Datierung.”
 *Holz Als Roh Und Werkstoff* 6 (10-12): 263–68.
@@ -760,7 +769,7 @@ Science* 8: 381–90.
 Jansma, E. 1995. *RemembeRINGs. The Development and Application of Local
 and Regional Tree-Ring Chronologies of Oak for the Purposes of
 Archaeological and Historical Research in the Netherlands*. Nederlandse
-Archeologische Rapporten 19. Amersfoort: ROB.
+Archeologische Rapporten 19. ROB.
 <https://dspace.library.uu.nl/handle/1874/45149>.
 
 Jevšenak, J., E. Goršić, D. B. Stojanović, B. Matović, and T. Levanič.
@@ -772,9 +781,9 @@ Miles, D. 1997. “The Interpretation, Presentation and Use of Tree-Ring
 Dates.” *Vernacular Architecture* 28: 40–56.
 <https://doi.org/10.1179/030554797786050563>.
 
-———. 2006. “Refinements in the Interpretation of Tree-Ring Dates for Oak
-Building Timbers in England and Wales.” *Vernacular Architecture* 37:
-84–96. <https://doi.org/10.1179/174962906X158291>.
+Miles, D. 2006. “Refinements in the Interpretation of Tree-Ring Dates
+for Oak Building Timbers in England and Wales.” *Vernacular
+Architecture* 37: 84–96. <https://doi.org/10.1179/174962906X158291>.
 
 Millard, A. 2002. “A Bayesian Approach to Sapwood Estimates and Felling
 Dates in Dendrochronology.” *Archaeometry* 44 (1): 137–43.
@@ -785,20 +794,20 @@ Applications of Tree-Ring Studies. Current Research in Dendrochronology
 and Related Subjects.” *BAR International Series* 333: 127–39.
 
 R Core Team. 2022. *R: A Language and Environment for Statistical
-Computing*. Vienna, Austria: R Foundation for Statistical Computing.
+Computing*. R Foundation for Statistical Computing.
 <https://www.R-project.org/>.
 
 Rybnicek, M., H. Vavrik, and R. Hubeny. 2006. “Determination of the
 Number of Sapwood Annual Rings in Oak in the Region of Southern
 Moravia.” *Journal of Forest Science* 52 (3): 141–46.
 
-Shindo, L., M. Saulnier, H. Raese, F. Guibal, J.-L. Edouard, M. Bolka,
-M. Carrer, et al. 2024. “European Larch Sapwood: A Model for Predicting
-the Cambial Age and for a More Accurate Dating.” *Dendrochronologia* 83:
-126150. <https://doi.org/10.1016/j.dendro.2023.126150>.
+Shindo, L., M. Saulnier, H. Raese, et al. 2024. “European Larch Sapwood:
+A Model for Predicting the Cambial Age and for a More Accurate Dating.”
+*Dendrochronologia* 83: 126150.
+<https://doi.org/10.1016/j.dendro.2023.126150>.
 
 Sohar, K., A. Vitas, and A. Läänelaid. 2012. “Sapwood Estimates of
-Pedunculate Oak (Quercus Robur L.) in Eastern Baltic.”
+Pedunculate Oak (Quercus Robur l.) in Eastern Baltic.”
 *Dendrochronologia* 30 (1): 49–56.
 <https://doi.org/10.1016/j.dendro.2011.08.001>.
 
@@ -819,4 +828,4 @@ Wazny, T. 1990. “Aufbau Und Anwendung Der Dendrochronologie Für
 Eichenholz in Polen.” PhD thesis, Hamburg.
 
 Wickham, H. 2016. *ggplot2: elegant graphics for data analysis*. Use R!
-New York: Springer-Verlag. <https://ggplot2.tidyverse.org>.
+Springer-Verlag. <https://ggplot2.tidyverse.org>.

@@ -281,8 +281,8 @@ sw_combine(sw_example3, plot = FALSE)
 #> [1] 0.954
 #> 
 #> $hdi_model
-#>   lower upper         p
-#> 1     6    34 0.9561277
+#>   lower upper         p mode median
+#> 1     6    34 0.9561277   14     17
 #> 
 #> $hdi_combine
 #> lower upper 

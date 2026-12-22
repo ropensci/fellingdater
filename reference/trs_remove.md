@@ -1,8 +1,7 @@
-# Removes one or more series from an rwl-style data frame
+# Remove series from a data frame of tree-ring series
 
-Removes one or more tree-ring series (columns) from a data frame of
-class `"rwl"`. Optionally adds the rownames (assumed to be years) as a
-column.
+Removes one or more tree-ring series (columns) from a data frame. The
+`"rwl"` class is optional.
 
 ## Usage
 
@@ -14,13 +13,14 @@ trs_remove(x, series, trim = FALSE)
 
 - x:
 
-  A `data.frame` of class `"rwl"`, where each column is a tree-ring
-  width series and rownames represent years.
+  A `data.frame` with tree-ring series in numeric columns. Row names
+  must be numeric and represent calendar years. The `"rwl"` class is
+  optional.
 
 - series:
 
-  A character vector specifying the names of the series (columns) to
-  remove.
+  A non-empty character vector specifying the names of the series
+  (columns) to remove.
 
 - trim:
 
@@ -29,7 +29,9 @@ trs_remove(x, series, trim = FALSE)
 
 ## Value
 
-A `data.frame` with the specified series removed.
+A `data.frame` with the specified series removed. If `trim = TRUE`,
+leading and trailing all-NA rows are removed. Removing all series is an
+error.
 
 ## Examples
 
