@@ -213,8 +213,7 @@ check_cred_mass <- function(x) {
 #' @noRd
 check_n_sapwood <- function(x) {
      if (is.na(x)) {
-          message("--> n_sapwood must be a positive numeric value, not 'NA'")
-          return(NA_integer_)
+          stop("--> n_sapwood must be a positive numeric value, not 'NA'")
      }
 
      if (!is.numeric(x)) {

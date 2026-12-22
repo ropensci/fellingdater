@@ -51,10 +51,13 @@ sapwood model and estimate of the felling date range.
 The type of output depends on the value of \code{hdi}:
 \itemize{
 \item If \code{hdi = TRUE}, a numeric vector with the lower and upper limits of the
-highest density interval (HDI). Attributes include \code{cred_mass}, \code{sw_data},
+highest density interval (HDI), together with the \code{mode} and \code{median} of
+the felling date distribution. Attributes include \code{cred_mass}, \code{sw_data},
 and the fitted \code{model}.
 \item If \code{hdi = FALSE}, a data frame with scaled probability values (\code{p}) for
-each year after the last dated sapwood ring.
+each year after the last dated sapwood ring. The \code{median_year} and
+\code{mode_year} of the distribution are stored as attributes, along with
+\code{sapwood_data}, \code{model}, \code{cred_mass}, and \code{hdi}.
 }
 }
 \description{

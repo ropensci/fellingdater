@@ -53,19 +53,24 @@
 #' @return The type of output depends on the value of `hdi`:
 #'
 #' * If `hdi = TRUE`, a numeric vector with the lower and upper limits of the
-#'   highest density interval (HDI). Attributes include `cred_mass`, `sw_data`,
+#'   highest density interval (HDI), together with the `mode` and `median` of
+#'   the felling date distribution. Attributes include `cred_mass`, `sw_data`,
 #'   and the fitted `model`.
 #' * If `hdi = FALSE`, a data frame with scaled probability values (`p`) for
-#'   each year after the last dated sapwood ring.
+#'   each year after the last dated sapwood ring. The `median_year` and
+#'   `mode_year` of the distribution are stored as attributes, along with
+#'   `sapwood_data`, `model`, `cred_mass`, and `hdi`.
 
 sw_interval <-
-     function(n_sapwood = NA,
-              last = 1,
-              hdi = FALSE,
-              cred_mass = 0.954,
-              sw_data = "Hollstein_1980",
-              densfun = "lognormal",
-              plot = FALSE) {
+     function(
+          n_sapwood = NA,
+          last = 1,
+          hdi = FALSE,
+          cred_mass = 0.954,
+          sw_data = "Hollstein_1980",
+          densfun = "lognormal",
+          plot = FALSE
+     ) {
           check_densfun(densfun)
           check_plot(plot)
           check_cred_mass(cred_mass)
@@ -89,7 +94,8 @@ sw_interval <-
                          "--> ",
                          n_sapwood,
                          " lies outside the range of the observed number of sapwood rings for the ",
-                         sw_data, " data set. Is this a correct value?"
+                         sw_data,
+                         " data set. Is this a correct value?"
                     )
                )
           }
@@ -120,8 +126,13 @@ This value falls outside the range of the chosen sapwood model."
                )
           }
 
-          # scale density function to 1
+          # Convert the truncated density values to probabilities
           pdf$p <- pdf$p / sum(pdf$p)
+          # Add cumulative posterior probability
+          pdf$cum_p <- cumsum(pdf$p)
+
+          mode_year <- pdf$year[which.max(pdf$p)]
+          median_year <- pdf$year[which(pdf$cum_p >= 0.5)[1]]
 
           # compute limits of hdi-interval
           hdi_int <- hdi(
@@ -130,7 +141,6 @@ This value falls outside the range of the chosen sapwood model."
                b = "p",
                cred_mass = cred_mass
           )
-
           hdi_int[1] <- hdi_int[[1]] - n_sapwood + last
           hdi_int[2] <- hdi_int[[2]] - n_sapwood + last
 
@@ -138,9 +148,12 @@ This value falls outside the range of the chosen sapwood model."
           attr(pdf, "model") <- densfun
           attr(pdf, "cred_mass") <- cred_mass
           attr(pdf, "hdi") <- hdi_int
-
+          attr(pdf, "median_year") <- median_year
+          attr(pdf, "mode_year") <- mode_year
           if (nrow(pdf) <= 1 && hdi) {
                hdi_int <- c(lower = last, upper = NA_integer_, p = NA_real_)
+               hdi_int["mode"] <- last
+               hdi_int["median"] <- NA_integer_
                attr(hdi_int, "cred_mass") <- cred_mass
                attr(hdi_int, "sapwood_data") <- sw_data
                attr(hdi_int, "model") <- densfun
@@ -155,6 +168,8 @@ This value falls outside the range of the chosen sapwood model."
           if (plot) {
                return(sw_interval_plot(x = pdf))
           }
+          hdi_int["mode"] <- mode_year
+          hdi_int["median"] <- median_year
           attr(hdi_int, "cred_mass") <- cred_mass
           attr(hdi_int, "sapwood_data") <- sw_data
           attr(hdi_int, "model") <- densfun

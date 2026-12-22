@@ -30,3 +30,5 @@ NOTES.qmd
 
 /.quarto/
 windows
+/.posit/
+/.vscode/

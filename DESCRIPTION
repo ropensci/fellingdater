@@ -1,6 +1,6 @@
 Package: fellingdater
 Title: Tree-ring dating and estimating felling dates of historical timbers
-Version: 1.2.1
+Version: 1.2.1.9000
 Authors@R: c(
     person("Kristof", "Haneca", , "Kristof.Haneca@vlaanderen.be",role = c("aut", "cre", "cph"),
         comment = c(ORCID = "0000-0002-7719-8305")),
@@ -26,7 +26,6 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Depends: 
     R (>= 4.1.0)
 LazyData: true
@@ -48,3 +47,4 @@ Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.0.0

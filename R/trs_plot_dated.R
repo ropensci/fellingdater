@@ -63,15 +63,70 @@ trs_plot_dated <- function(
      check_single_series(x, "x")
      check_single_series(y, "y")
 
-     if (!is.null(end_year)) {
-          if (!is.numeric(end_year)) {
-               stop("'end_year' must be a numeric value")
-          }
-          x <- trs_end_date(x, end_year = end_year, trim = TRUE)
+     if (
+          !is.null(end_year) &&
+               (!is.numeric(end_year) ||
+                    length(end_year) != 1 ||
+                    !is.finite(end_year))
+     ) {
+          stop("`end_year` must be a single finite numeric value.")
      }
 
-     if (!is.numeric(label_size) || label_size <= 0) {
-          stop("label_size must be a positive number")
+     if (!is.logical(zscore) || length(zscore) != 1 || is.na(zscore)) {
+          stop("`zscore` must be a single non-missing logical value.")
+     }
+
+     if (
+          !is.logical(pv_highlight) ||
+               length(pv_highlight) != 1 ||
+               is.na(pv_highlight)
+     ) {
+          stop("`pv_highlight` must be a single non-missing logical value.")
+     }
+
+     if (
+          !is.numeric(pv_alpha) ||
+               length(pv_alpha) != 1 ||
+               !is.finite(pv_alpha) ||
+               pv_alpha < 0 ||
+               pv_alpha > 1
+     ) {
+          stop("`pv_alpha` must be a single finite number between 0 and 1.")
+     }
+
+     if (
+          !is.logical(show_stats) ||
+               length(show_stats) != 1 ||
+               is.na(show_stats)
+     ) {
+          stop("`show_stats` must be a single non-missing logical value.")
+     }
+
+     if (!is.logical(labels) || length(labels) != 1 || is.na(labels)) {
+          stop("`labels` must be a single non-missing logical value.")
+     }
+
+     if (
+          !is.numeric(label_size) ||
+               length(label_size) != 1 ||
+               !is.finite(label_size) ||
+               label_size <= 0
+     ) {
+          stop("`label_size` must be a single positive finite number.")
+     }
+
+     if (
+          !is.null(x_breaks) &&
+               (!is.numeric(x_breaks) ||
+                    length(x_breaks) != 1 ||
+                    !is.finite(x_breaks) ||
+                    x_breaks <= 0)
+     ) {
+          stop("`x_breaks` must be a single positive finite number or `NULL`.")
+     }
+
+     if (!is.null(end_year)) {
+          x <- trs_end_date(x, end_year = end_year, trim = TRUE)
      }
 
      trs_name_display <- names(x)
@@ -132,9 +187,6 @@ trs_plot_dated <- function(
           4
 
      # Auto-select break interval if not specified
-     if (!is.null(x_breaks) && (!is.numeric(x_breaks) || x_breaks <= 0)) {
-          stop("'x_breaks' must be a positive number")
-     }
      if (is.null(x_breaks)) {
           series_length <- years_max - years_min
           x_breaks <- dplyr::case_when(

@@ -1,31 +1,42 @@
 testthat::test_that("n_sapwood is present and a natural number", {
-        testthat::expect_error(sw_interval(n_sapwood = -5),
-                               regexp = "n_sapwood")
-        testthat::expect_error(sw_interval(n_sapwood = 22.456),
-                               regexp = "n_sapwood")
-        testthat::expect_error(sw_interval(n_sapwood = "iets meer dan twee"),
-                               regexp = "n_sapwood")
+        testthat::expect_error(
+                sw_interval(n_sapwood = -5),
+                regexp = "n_sapwood"
+        )
+        testthat::expect_error(
+                sw_interval(n_sapwood = 22.456),
+                regexp = "n_sapwood"
+        )
+        testthat::expect_error(
+                sw_interval(n_sapwood = "iets meer dan twee"),
+                regexp = "n_sapwood"
+        )
 })
 
 testthat::test_that("credMass is a number between 0 and 1", {
-        testthat::expect_error(sw_interval(n_sapwood = 5,
-                                           cred_mass = -5),
-                               regexp = "cred_mass")
-        testthat::expect_error(sw_interval(n_sapwood = 5,
-                                           cred_mass = "nulkommadink"),
-                               regexp = "cred_mass")
-        testthat::expect_error(sw_interval(n_sapwood = 5,
-                                           cred_mass = 34.56),
-                               regexp = "cred_mass")
+        testthat::expect_error(
+                sw_interval(n_sapwood = 5, cred_mass = -5),
+                regexp = "cred_mass"
+        )
+        testthat::expect_error(
+                sw_interval(n_sapwood = 5, cred_mass = "nulkommadink"),
+                regexp = "cred_mass"
+        )
+        testthat::expect_error(
+                sw_interval(n_sapwood = 5, cred_mass = 34.56),
+                regexp = "cred_mass"
+        )
 })
 
 testthat::test_that("sw_data exists", {
-        testthat::expect_error(sw_interval(
-                n_sapwood = 50,
-                last = 1980,
-                sw_data = "Van_Daele_1978"
-        ),
-        regexp = NULL)
+        testthat::expect_error(
+                sw_interval(
+                        n_sapwood = 50,
+                        last = 1980,
+                        sw_data = "Van_Daele_1978"
+                ),
+                regexp = NULL
+        )
 })
 
 
@@ -58,17 +69,21 @@ testthat::test_that("hdi works with normal density function", {
 })
 
 testthat::test_that("hdi does not work with invalid density function", {
-        testthat::expect_error(sw_interval(
-                n_sapwood = 50,
-                last = 1980,
-                densfun = "nuka-cola"
-        ),
-        regexp = "not a supported distribution")
+        testthat::expect_error(
+                sw_interval(
+                        n_sapwood = 50,
+                        last = 1980,
+                        densfun = "nuka-cola"
+                ),
+                regexp = "not a supported distribution"
+        )
 })
 
 testthat::test_that("d_dens does not work with invalid density function", {
-        testthat::expect_error(d_dens(densfun = "nuka-cola", ),
-                               regexp = "not a supported distribution")
+        testthat::expect_error(
+                d_dens(densfun = "nuka-cola", ),
+                regexp = "not a supported distribution"
+        )
 })
 
 testthat::test_that("output is list", {
@@ -81,7 +96,7 @@ testthat::test_that("output is list", {
                 densfun = "normal"
         )
         testthat::expect_type(x, "list")
-        testthat::expect_equal(length(x), 3)
+        testthat::expect_equal(length(x), 5)
 })
 
 

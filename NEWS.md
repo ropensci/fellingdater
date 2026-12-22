@@ -1,3 +1,19 @@
+# fellingdater (development version)
+
+IMPROVEMENTS
+
+- `sw_interval()` now reports the mode and median of the highest density interval (HDI).
+- `sw_interval_plot()` marks the median and last dated ring, shows the sapwood span and HDI, and supports adjusting shaded-area transparency with `alpha`.
+- `trs_plot_rwl()` gains `alpha` and `linewidth` controls and can highlight selected series with configurable color and line width. By default, all series use `"grey30"`.
+- `trs_select()` and `trs_remove()` support data frames with or without the `"rwl"` class and avoid unintended edge-row trimming when subsetting `"rwl"` objects.
+
+BUG FIXES
+
+- `sw_interval()` now errors when `n_sapwood` is missing, rather than returning a missing value.
+- `sw_sum()` selects the year and probability columns by name, so additional columns in interval results do not affect summaries.
+- `trs_crossdate()` explicitly converts reference data for `dplR::rwl.stats()`, avoiding a coercion warning and ensuring consistent results for `"rwl"` and plain data-frame inputs.
+- `trs_plot_dated()` validates its plotting arguments, including scalar types and valid numeric ranges.
+
 # fellingdater 1.2.1 (2026-04-14)
 
 IMPROVEMENTS

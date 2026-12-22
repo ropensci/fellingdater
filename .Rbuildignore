@@ -18,3 +18,5 @@
 ^vignettes/articles$
 ^NOTES\.qmd$
 ^windows$
+^\.posit$
+^\.vscode$

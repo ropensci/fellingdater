@@ -2,22 +2,26 @@
 % Please edit documentation in R/trs_remove.R
 \name{trs_remove}
 \alias{trs_remove}
-\title{Removes one or more series from an rwl-style data frame}
+\title{Remove series from a data frame of tree-ring series}
 \usage{
 trs_remove(x, series, trim = FALSE)
 }
 \arguments{
-\item{x}{A \code{data.frame} of class \code{"rwl"}, where each column is a tree-ring width series and rownames represent years.}
+\item{x}{A \code{data.frame} with tree-ring series in numeric columns. Row names
+must be numeric and represent calendar years. The \code{"rwl"} class is optional.}
 
-\item{series}{A character vector specifying the names of the series (columns) to remove.}
+\item{series}{A non-empty character vector specifying the names of the series
+(columns) to remove.}
 
 \item{trim}{Logical. If \code{TRUE}, leading and trailing all-NA rows are removed using \code{trs_trim()}.}
 }
 \value{
-A \code{data.frame} with the specified series removed.
+A \code{data.frame} with the specified series removed. If \code{trim = TRUE},
+leading and trailing all-NA rows are removed. Removing all series is an error.
 }
 \description{
-Removes one or more tree-ring series (columns) from a data frame of class \code{"rwl"}. Optionally adds the rownames (assumed to be years) as a column.
+Removes one or more tree-ring series (columns) from a data frame. The \code{"rwl"}
+class is optional.
 }
 \examples{
 rwl <- trs_pseudo_rwl(n_series = 3, series_length = 60, end_date = 2000)

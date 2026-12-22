@@ -1,10 +1,42 @@
 # Test data setup helper
 create_test_data <- function() {
      # Create overlapping series for testing
-     x <- data.frame(trs_001 = c(1.2, 1.5, 0.8, 1.1, 0.9, 1.3, 1.0, 1.4, 1.1, 0.7, 1.2, 1.0))
+     x <- data.frame(
+          trs_001 = c(
+               1.2,
+               1.5,
+               0.8,
+               1.1,
+               0.9,
+               1.3,
+               1.0,
+               1.4,
+               1.1,
+               0.7,
+               1.2,
+               1.0
+          )
+     )
      rownames(x) <- 1990:2001
 
-     y <- data.frame(ref_001 = c(0.9, 1.3, 0.7, 1.0, 1.2, 1.1, 1.5, 0.8, 1.0, 1.3, 0.9, 1.1, 1.4, 0.8))
+     y <- data.frame(
+          ref_001 = c(
+               0.9,
+               1.3,
+               0.7,
+               1.0,
+               1.2,
+               1.1,
+               1.5,
+               0.8,
+               1.0,
+               1.3,
+               0.9,
+               1.1,
+               1.4,
+               0.8
+          )
+     )
      rownames(y) <- 1988:2001
 
      list(x = x, y = y)
@@ -45,6 +77,72 @@ test_that("input validation catches errors", {
      expect_error(suppressWarnings(trs_plot_dated(x_bad, data$y)))
 })
 
+test_that("new plotting arguments validate their inputs", {
+     data <- create_test_data()
+
+     expect_error(
+          trs_plot_dated(data$x, data$y, end_year = c(2000, 2001)),
+          "`end_year` must be a single finite numeric value"
+     )
+     expect_error(
+          trs_plot_dated(data$x, data$y, zscore = NA),
+          "`zscore` must be a single non-missing logical value"
+     )
+     expect_error(
+          trs_plot_dated(data$x, data$y, pv_highlight = 1),
+          "`pv_highlight` must be a single non-missing logical value"
+     )
+     expect_error(
+          trs_plot_dated(data$x, data$y, pv_alpha = 1.1),
+          "`pv_alpha` must be a single finite number between 0 and 1"
+     )
+     expect_error(
+          trs_plot_dated(data$x, data$y, show_stats = "yes"),
+          "`show_stats` must be a single non-missing logical value"
+     )
+     expect_error(
+          trs_plot_dated(data$x, data$y, labels = c(TRUE, FALSE)),
+          "`labels` must be a single non-missing logical value"
+     )
+     expect_error(
+          trs_plot_dated(data$x, data$y, label_size = 0),
+          "`label_size` must be a single positive finite number"
+     )
+     expect_error(
+          trs_plot_dated(data$x, data$y, x_breaks = c(10, 20)),
+          "`x_breaks` must be a single positive finite number or `NULL`"
+     )
+})
+
+test_that("optional plot components can be disabled together", {
+     data <- create_test_data()
+
+     p <- expect_no_warning(trs_plot_dated(
+          data$x,
+          data$y,
+          end_year = 2001,
+          zscore = FALSE,
+          pv_highlight = FALSE,
+          pv_alpha = 0.5,
+          show_stats = FALSE,
+          labels = FALSE,
+          label_size = 2,
+          x_breaks = 5
+     ))
+
+     expect_null(p$labels$subtitle)
+     expect_false(any(vapply(
+          p$layers,
+          function(layer) inherits(layer$geom, "GeomRect"),
+          logical(1)
+     )))
+     expect_false(any(vapply(
+          p$layers,
+          function(layer) inherits(layer$geom, "GeomLabel"),
+          logical(1)
+     )))
+})
+
 
 # Test parameter effects
 test_that("zscore parameter works correctly", {
@@ -52,8 +150,8 @@ test_that("zscore parameter works correctly", {
 
      data <- create_test_data()
 
-     p1 <- trs_plot_dated(data$x, data$y, zscore = TRUE)
-     p2 <- trs_plot_dated(data$x, data$y, zscore = FALSE)
+     p1 <- expect_no_warning(trs_plot_dated(data$x, data$y, zscore = TRUE))
+     p2 <- expect_no_warning(trs_plot_dated(data$x, data$y, zscore = FALSE))
 
      # Y-axis labels should be different
      expect_true(p1$labels$y != p2$labels$y)

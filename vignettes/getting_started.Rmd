@@ -33,7 +33,7 @@ The latest developing version is hosted on [GitHub](https://github.com/ropensci/
 
 ``` r
 # install.packages("pak")
-pak::pak("ropensci/fellingdater")
+# pak::pak("ropensci/fellingdater")
 ```
 
 or
