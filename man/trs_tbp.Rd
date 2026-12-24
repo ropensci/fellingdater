@@ -59,7 +59,8 @@ Where \eqn{n} is the number of overlapping observations and is adjusted by
 subtracting 4 to account for degrees of freedom lost in the moving average.
 
 Negative correlations are set to 0, and perfect correlations (|r| = 1) result
-in infinite t-values.
+in infinite t-values. With 6 or fewer overlapping observations no degrees of
+freedom are left and the t-value is \code{NA}.
 }
 \examples{
 \dontrun{
