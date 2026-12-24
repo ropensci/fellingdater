@@ -8,6 +8,10 @@
 #'
 #' @return A data frame of log-transformed index values.
 #'
+#' @details
+#' Missing rings recorded as zero are treated as NA: they have no defined
+#' logarithm and are left out of the moving average.
+#'
 #' @examples
 #' # Create sample data,
 #' trs <- trs_pseudo_rwl(n_series = 5, series_length = 100, end_date = c(2020, 2025))
@@ -59,8 +63,10 @@ trs_tbp_transform <- function(x) {
           return(result)
      }
 
-     ma <- apply(as.matrix(x), 2, mov_av_tbp)
-     log_trans <- suppressWarnings(log(100 * as.matrix(x) / ma))
+     widths <- as.matrix(x)
+     widths[widths <= 0] <- NA
+     ma <- apply(widths, 2, mov_av_tbp)
+     log_trans <- log(100 * widths / ma)
      rownames(log_trans) <- rownames(x)
      return(data.frame(log_trans))
 }
