@@ -313,12 +313,16 @@ trs_crossdate <- function(
           rownames(x_sub) <- as.character(common_years)
           rownames(y_sub) <- as.character(common_years)
 
+          # min_overlap applies to the number of common years and is checked
+          # below. Gaps leave fewer values after taking differences or
+          # transforming, so the functions below get the lowest minimum that
+          # gives a result.
           # Compute Parallel Variation (PV) statistics
           pv_result <- suppressWarnings(
                trs_pv(
                     x_sub,
                     y_sub,
-                    min_overlap = min_overlap,
+                    min_overlap = 3,
                     prob = TRUE,
                     as_df = FALSE
                )
@@ -334,7 +338,7 @@ trs_crossdate <- function(
           tbp_result <- trs_tbp(
                tbp_x_sub,
                tbp_y_sub,
-               min_overlap = min_overlap,
+               min_overlap = 7, # 6 are lost as degrees of freedom
                as_df = FALSE,
                transform = FALSE
           )
@@ -349,7 +353,7 @@ trs_crossdate <- function(
           tho_result <- trs_tho(
                tho_x_sub,
                tho_y_sub,
-               min_overlap = min_overlap,
+               min_overlap = 4, # 3 are lost as degrees of freedom
                as_df = FALSE,
                transform = FALSE
           )
@@ -364,7 +368,7 @@ trs_crossdate <- function(
 
           # Find valid combinations (vectorized approach)
           valid_combinations <- which(
-               !is.na(pv_result$overlap) & pv_result$overlap >= min_overlap,
+               cor_result$overlap >= min_overlap,
                arr.ind = TRUE
           )
 
@@ -418,7 +422,7 @@ trs_crossdate <- function(
                     reference_vec[result_count] <- ref_name
                     ref_first_vec[result_count] <- ref_first
                     ref_last_vec[result_count] <- ref_last
-                    overlap_vec[result_count] <- pv_result$overlap[i, j]
+                    overlap_vec[result_count] <- cor_result$overlap[i, j]
                     r_pearson_vec[result_count] <- cor_result$r_pearson[i, j]
                     t_St_vec[result_count] <- cor_result$t_St[i, j]
                     t_BP_vec[result_count] <- tbp_result$t_BP[i, j]
