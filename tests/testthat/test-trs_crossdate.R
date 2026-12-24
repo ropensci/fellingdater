@@ -87,6 +87,30 @@ test_that("trs_crossdate ranking and filtering", {
   }
 })
 
+test_that("trs_crossdate reports the number of common years for series with gaps", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 2000, seed = 1)
+  y <- trs_pseudo_rwl(n_series = 1, series_length = 80, end_date = 2000, seed = 2)
+  x[c(20, 40), 1] <- NA
+  # a reference with 5 rings: too few for a t-value, but no reason for a warning
+  y$short <- c(rep(NA, 75), 1:5)
+
+  expect_no_warning(result <- trs_crossdate(x, y, sliding = FALSE, pb = FALSE))
+
+  expect_equal(result$overlap, 58)
+})
+
+test_that("trs_crossdate applies min_overlap to the number of common years", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 2000, seed = 1)
+  y <- trs_pseudo_rwl(n_series = 1, series_length = 80, end_date = 2000, seed = 2)
+  x[c(10, 20, 30, 40, 50), 1] <- NA
+
+  result <- trs_crossdate(x, y, min_overlap = 55, pb = FALSE)
+
+  # 55 rings, compared at the 21 positions where all of them fall within y
+  expect_equal(result$overlap, rep(55, 21))
+  expect_false(anyNA(result))
+})
+
 test_that("trs_crossdate self-comparison", {
   # Use package function to create test data
   x <- trs_pseudo_rwl(n_series = 3, series_length = 40, end_date = 2000)
