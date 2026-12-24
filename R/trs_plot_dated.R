@@ -150,15 +150,20 @@ trs_plot_dated <- function(
           stop("overlap less than 10 years")
      }
 
-     data_corr <- suppressMessages(
-          trs_crossdate(
-               x = trs_plot[, trs_name, drop = FALSE],
-               y = ref_plot[, ref_name, drop = FALSE],
-               min_overlap = 10,
-               sliding = FALSE,
-               pb = FALSE
+     if (show_stats) {
+          data_corr <- suppressMessages(
+               trs_crossdate(
+                    x = trs_plot[, trs_name, drop = FALSE],
+                    y = ref_plot[, ref_name, drop = FALSE],
+                    min_overlap = 10,
+                    sliding = FALSE,
+                    pb = FALSE
+               )
           )
-     )
+          if (nrow(data_corr) == 0) {
+               stop("overlap less than 10 years")
+          }
+     }
 
      pv <- sgc_for_plot(
           trs_plot[, trs_name, drop = FALSE],
