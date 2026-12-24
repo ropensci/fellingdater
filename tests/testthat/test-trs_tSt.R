@@ -208,3 +208,34 @@ test_that("trs_tSt handles correlation edge cases with realistic data", {
     expect_true(any(abs(finite_t_values) > 5)) # High t-values expected
   }
 })
+
+test_that("trs_tSt compares series by year, not by row position", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 80, end_date = 2000, seed = 1)
+  shifted <- x
+  rownames(shifted) <- as.integer(rownames(x)) + 10L
+
+  result <- trs_tSt(x, shifted, min_overlap = 30)
+
+  expect_equal(result$overlap[1, 1], 70)
+  expect_equal(result$r_pearson[1, 1], cor(x[11:80, 1], x[1:70, 1]))
+})
+
+test_that("trs_tSt errors when series have no years in common", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 50, end_date = 1900, seed = 1)
+  y <- trs_pseudo_rwl(n_series = 1, series_length = 50, end_date = 2000, seed = 2)
+
+  expect_error(trs_tSt(x, y), "Not enough overlapping years")
+})
+
+test_that("trs_tSt gives the t-statistic of cor.test()", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 2000, seed = 1)
+  set.seed(1)
+  y <- x * exp(rnorm(60, 0, 0.1))
+
+  expected <- cor.test(x[[1]], y[[1]])
+  expect_gt(expected$statistic, 5)
+
+  result <- trs_tSt(x, y)
+  expect_equal(result$r_pearson[1, 1], unname(expected$estimate))
+  expect_equal(result$t_St[1, 1], round(unname(expected$statistic), 2))
+})
