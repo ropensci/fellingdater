@@ -367,8 +367,9 @@ check_consecutive <- function(df) {
 #' @param x A `data.frame` with one column of ring-width values and years as row names.
 #' @param y A `data.frame` with one column of ring-width values and years as row names.
 #'
-#' @return A `data.frame` with two columns:
-#'   \item{pv_logi}{Logical vector indicating synchronous growth changes (TRUE) or not (FALSE)}
+#' @return A `data.frame` with three columns:
+#'   \item{sgc_logi}{Logical vector indicating synchronous growth changes (TRUE) or not (FALSE)}
+#'   \item{ssgc_logi}{Logical vector indicating semi-synchronous growth changes (TRUE) or not (FALSE)}
 #'   \item{year}{Numeric vector of years corresponding to the logical values}
 #'
 #' @details
@@ -422,20 +423,17 @@ sgc_for_plot <- function(x, y) {
      # gc = 0 means synchronous (same direction), gc = 1 means semi-synchronous/asynchronous
      valid_idx <- which(!is.na(x_sign) & !is.na(y_sign))
 
-     # Initialize result vector for all years (including first year which gets FALSE)
+     # Initialize result vectors for all years (including first year which gets FALSE)
      n_years <- length(common_years)
-     sync_logical <- logical(n_years)
+     sgc_logical <- logical(n_years)
+     ssgc_logical <- logical(n_years)
 
      # For years where we can calculate differences (years 2 onwards)
      if (length(valid_idx) > 0) {
           gc <- abs(x_sign[valid_idx] - y_sign[valid_idx])
-          # Only synchronous growth changes (gc == 0) get TRUE
-          sgc_logical <- (gc == 0)
-          ssgc_logical <- (gc == 1)
-
           # Map back to the full year sequence (adding 1 because diff removes first year)
-          sgc_logical[valid_idx + 1] <- sgc_logical
-          ssgc_logical[valid_idx + 1] <- ssgc_logical
+          sgc_logical[valid_idx + 1] <- gc == 0
+          ssgc_logical[valid_idx + 1] <- gc == 1
      }
 
      # Create result data frame
