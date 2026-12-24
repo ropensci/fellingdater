@@ -45,6 +45,8 @@
 #'   \item{glk}{Gleichläufigkeit (GLK) statistic}
 #'   \item{glk_p}{GLK p-value}
 #' }
+#' If no position reaches `min_overlap`, a data frame without rows is returned, with
+#' a warning.
 #'
 #' @details
 #' This function implements sliding window crossdating, a fundamental technique in
@@ -294,8 +296,10 @@ trs_crossdate <- function(
 
           if (length(common_years) < min_overlap) {
                # Update progress bar even if no processing
-               progress <- progress + 1
-               utils::setTxtProgressBar(pb, progress)
+               if (pb) {
+                    progress <- progress + 1
+                    utils::setTxtProgressBar(pbar, progress)
+               }
                next
           }
 
@@ -530,7 +534,28 @@ trs_crossdate <- function(
                rownames(results_df) <- NULL
           }
      } else {
-          results_df <- data.frame()
+          warning(
+               "No series in 'x' overlaps a reference in 'y' by at least `min_overlap` years."
+          )
+          results_df <- data.frame(
+               series = character(),
+               length = integer(),
+               first = integer(),
+               last = integer(),
+               reference = character(),
+               ref_first = integer(),
+               ref_last = integer(),
+               overlap = integer(),
+               r_pearson = numeric(),
+               t_St = numeric(),
+               t_BP = numeric(),
+               t_Ho = numeric(),
+               sgc = numeric(),
+               ssgc = numeric(),
+               sgc_p = numeric(),
+               glk = numeric(),
+               glk_p = numeric()
+          )
      }
 
      return(results_df)
