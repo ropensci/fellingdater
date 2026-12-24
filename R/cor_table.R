@@ -233,7 +233,7 @@ cor_table <-
                apply(z_df, 2, function(z) {
                     pnorm(z, mean = 0, sd = 1)
                })
-          glk_p <- 2 * (1 - z_normcdf)
+          glk_p <- pmin(1, 2 * (1 - z_normcdf))
           # when dim(x) == 1 +> apply returns a vector instead of a matrix
           dim(glk_p) <- c(dim(x)[2], dim(y)[2])
           rownames(glk_p) <- colnames(x)

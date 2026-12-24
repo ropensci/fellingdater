@@ -13,7 +13,7 @@ trs_pv(x, y = NULL, min_overlap = 50, prob = TRUE, as_df = FALSE)
 
 \item{min_overlap}{Integer. Minimum number of overlapping years required for computing GLK/SGC statistics. Default is 50.}
 
-\item{prob}{Logical. If TRUE (default), computes two-tailed p-values for GLK and SGC.}
+\item{prob}{Logical. If TRUE (default), computes p-values for GLK and SGC.}
 
 \item{as_df}{Logical. If TRUE, returns a long-format data.frame with all combinations and results. Default is FALSE.}
 }
@@ -34,6 +34,11 @@ If \code{as_df = TRUE}, returns a data frame with columns:
 \description{
 Compares tree-ring series in two data frames using Gleichläufigkeit (GLK) and
 Synchronous Growth Changes (SGC), adapted from the \code{dplR} package.
+}
+\details{
+The p-values are two-tailed normal probabilities of the difference between GLK
+or SGC and 50\%. They are set to 1 when GLK or SGC is 50\% or lower, so that a low
+agreement does not result in a small p-value.
 }
 \examples{
 # Create sample data,

@@ -6,7 +6,7 @@
 #' @param x A data frame of test tree-ring series (`rwl` format: years in rows, series in columns).
 #' @param y A data frame of reference series (`rwl` format).
 #' @param min_overlap Integer. Minimum number of overlapping years required for computing GLK/SGC statistics. Default is 50.
-#' @param prob Logical. If TRUE (default), computes two-tailed p-values for GLK and SGC.
+#' @param prob Logical. If TRUE (default), computes p-values for GLK and SGC.
 #' @param as_df Logical. If TRUE, returns a long-format data.frame with all combinations and results. Default is FALSE.
 #'
 #' @return If `as_df = FALSE`, a list with components:
@@ -21,6 +21,11 @@
 #'
 #' If `as_df = TRUE`, returns a data frame with columns:
 #' \code{series}, \code{reference}, \code{glk}, \code{glk_p}, \code{sgc}, \code{ssgc}, \code{sgc_p}, and \code{overlap}.
+#'
+#' @details
+#' The p-values are two-tailed normal probabilities of the difference between GLK
+#' or SGC and 50%. They are set to 1 when GLK or SGC is 50% or lower, so that a low
+#' agreement does not result in a small p-value.
 #'
 #' @examples
 #' # Create sample data,
@@ -93,10 +98,10 @@ trs_pv <- function(x, y = NULL, min_overlap = 50, prob = TRUE, as_df = FALSE) {
           s_mat <- 1 / (2 * sqrt(overlap_mat))
 
           z_glk <- (glk_mat - 0.5) / s_mat
-          glk_p[] <- 2 * (1 - pnorm(z_glk))
+          glk_p[] <- pmin(1, 2 * (1 - pnorm(z_glk)))
 
           z_sgc <- (sgc_mat - 0.5) / s_mat
-          sgc_p[] <- 2 * (1 - pnorm(z_sgc))
+          sgc_p[] <- pmin(1, 2 * (1 - pnorm(z_sgc)))
      }
 
      # Return as data.frame if requested
