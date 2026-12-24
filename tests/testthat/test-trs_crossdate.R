@@ -55,6 +55,16 @@ test_that("trs_crossdate sliding window", {
   expect_true(nrow(result_sliding) >= nrow(result_fixed))
 })
 
+test_that("trs_crossdate accepts the documented minimum of min_overlap = 3", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 12, end_date = 12, seed = 1)
+  y <- trs_pseudo_rwl(n_series = 1, series_length = 20, end_date = 2000, seed = 2)
+
+  expect_no_warning(result <- trs_crossdate(x, y, min_overlap = 3, pb = FALSE))
+
+  expect_equal(nrow(result), 12 + 20 - 1 - 2 * 2)
+  expect_equal(min(result$overlap), 3)
+})
+
 test_that("trs_crossdate ranking and filtering", {
   # Use package function to create test data
   x <- trs_pseudo_rwl(n_series = 2, series_length = 30, end_date = 2000)
