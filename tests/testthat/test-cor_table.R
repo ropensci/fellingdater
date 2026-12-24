@@ -23,3 +23,12 @@ testthat::test_that("Output is list of matrices", {
         testthat::expect_type(x, "list")
         testthat::expect_equal(length(x), 7)
 })
+
+test_that("cor_table p-values never exceed 1", {
+  x <- trs_pseudo_rwl(n_series = 6, series_length = 60, end_date = 2000, common_signal = 0, seed = 1)
+
+  result <- suppressWarnings(cor_table(x, min_overlap = 50))
+
+  expect_true(any(result$glk < 50))
+  expect_true(all(result$glk_p <= 1))
+})
