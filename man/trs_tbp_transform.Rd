@@ -10,12 +10,12 @@ trs_tbp_transform(x)
 \item{x}{A rwl-style data frame.}
 }
 \value{
-A matrix of log-transformed index values.
+A data frame of log-transformed index values.
 }
 \description{
 Applies a 5-year centered moving average and computes the log index:
-\code{log(100 * value / MA5)}. Uses edge mirroring to maintain
-constant window size and avoid NA values.
+\code{log(100 * value / MA5)}. Two rings are mirrored at both ends of each
+series to maintain a constant window size and avoid NA values.
 }
 \examples{
 # Create sample data,
