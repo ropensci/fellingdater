@@ -48,9 +48,9 @@ centered moving average and log-transformed before computing correlations and t-
 \details{
 The Baillie & Pilcher method involves:
 \enumerate{
-\item Alignment of series by common years
 \item Application of 5-year centered moving average to each series
 \item Log transformation: \eqn{\log(100 \times \text{value} / \text{moving average})}
+\item Alignment of series by common years
 \item Computation of Pearson correlation between transformed series
 \item Calculation of t-statistic: \eqn{t = r \sqrt{(n-4-2)} / \sqrt{1-r^2}}
 }
