@@ -37,7 +37,8 @@ test series. If \code{NULL}, no additional sorting is applied beyond default ord
 Options are "r_pearson", "t_St", "t_BP", "t_Ho", "sgc", "ssgc", "glk".
 Default is \code{NULL}.}
 
-\item{pb}{Logical. If \code{TRUE} (default), displays a progress bar during computation.
+\item{pb}{Logical. If \code{TRUE} (default), displays a progress bar that advances
+per test series.
 Set to \code{FALSE} to suppress progress bar output, useful when calling the function
 programmatically or in non-interactive sessions.}
 }

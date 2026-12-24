@@ -1,3 +1,22 @@
+# fellingdater (development version)
+
+IMPROVEMENTS
+
+- `trs_crossdate()` is much faster (tens of times for one series against 20 or more references). Results are unchanged, apart from rounding differences below 1e-12. The progress bar now advances per test series.
+
+BUG FIXES
+
+- `trs_tSt()` now compares series by year instead of by row position, and fails when `x` and `y` have fewer than 3 years in common.
+- `trs_tbp_transform()` now mirrors the edges of each series, as documented, instead of the edges of the whole data frame, and `trs_tbp()` transforms the full series before selecting the common years. The `t_BP` of a pair no longer depends on the other series in the data frame. This slightly changes `t_BP`.
+- `trs_tbp_transform()` now treats rings of zero width as missing. Previously, one missing ring recorded as zero set `t_BP` to 0 at every position covering that ring.
+- `trs_pv()`, `trs_crossdate()` and `cor_table()` no longer return p-values above 1 when GLK or SGC is below 50%; these are now set to 1.
+- `trs_crossdate()` no longer fails when a position has too little overlap, for instance when `x` spans fewer years than `min_overlap`. If no position reaches `min_overlap`, it returns a data frame without rows and a warning. In that case, `trs_plot_dated()` now fails with a clear message.
+- `trs_tbp()` and `trs_tho()` return `NA` when the overlap leaves no degrees of freedom (6 and 3 years, respectively, or fewer), and 0 for perfect negative correlations. `trs_crossdate()` now works with a `min_overlap` of 3 or 4.
+- `trs_crossdate()` now applies `min_overlap` to the number of common years and reports that number as `overlap`. Previously, gaps in a series lowered both, so that valid positions were left out.
+- `trs_crossdate()` now reports the correct length and years for series that share the same name.
+- `trs_crossdate()` now ignores columns without measurements instead of failing.
+- `sgc_for_plot()` now marks the first year and years without a comparison as `FALSE`, and no longer fails when a series ends with missing values.
+
 # fellingdater 1.3.0 (2026-12-22)
 
 IMPROVEMENTS

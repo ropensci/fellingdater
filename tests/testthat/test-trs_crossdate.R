@@ -223,3 +223,82 @@ test_that("trs_crossdate ignores series without measurements", {
   names(same) <- c("a", "a", "empty")
   expect_setequal(trs_crossdate(same, y, pb = FALSE)$series, "a")
 })
+
+test_that("every trs_crossdate position matches the single-statistic functions", {
+  x <- trs_pseudo_rwl(n_series = 2, series_length = 30, end_date = 100, seed = 1)
+  x[1:6, 2] <- NA
+  x[c(12, 13), 1] <- NA
+  y <- trs_pseudo_rwl(n_series = 3, series_length = 50, end_date = 2000, seed = 2)
+  y[1:15, 1] <- NA
+  y[30, 2] <- NA
+  y[25, 3] <- 0
+  y[31:50, 3] <- 1 # no variation at the end of the series
+  min_overlap <- 12
+
+  result <- trs_crossdate(x, y, min_overlap = min_overlap, pb = FALSE)
+
+  tbp <- list(x = trs_tbp_transform(x), y = trs_tbp_transform(y))
+  tho <- list(x = trs_tho_transform(x), y = trs_tho_transform(y))
+  years <- as.integer(rownames(x))
+  shift <- function(df, lag) {
+    rownames(df) <- years + lag
+    df
+  }
+  lags <- (1951 - 100 + min_overlap - 1):(2000 - 71 - min_overlap + 1)
+  expected <- lapply(lags, function(lag) {
+    x_lag <- shift(x, lag)
+    # min_overlap applies to the common years, not to the values left after
+    # taking differences or transforming
+    pv <- suppressWarnings(trs_pv(x_lag, y, min_overlap = 3, as_df = TRUE))
+    st <- trs_tSt(x_lag, y, min_overlap = 3, as_df = TRUE)
+    data.frame(
+      series = as.character(pv$series),
+      first = c(71, 77)[pv$series] + lag,
+      reference = as.character(pv$reference),
+      overlap = st$overlap,
+      r_pearson = st$r_pearson,
+      t_St = st$t_St,
+      t_BP = as.vector(trs_tbp(shift(tbp$x, lag), tbp$y, min_overlap = 3, transform = FALSE)$t_BP),
+      t_Ho = as.vector(trs_tho(shift(tho$x, lag), tho$y, min_overlap = 3, transform = FALSE)$t_Ho),
+      sgc = pv$sgc,
+      ssgc = pv$ssgc,
+      sgc_p = pv$sgc_p,
+      glk = pv$glk,
+      glk_p = pv$glk_p
+    )[st$overlap >= min_overlap, ]
+  })
+  expected <- do.call(rbind, expected)
+  expected <- expected[order(expected$series, expected$reference, expected$first), ]
+
+  expect_equal(result[names(expected)], expected, ignore_attr = "row.names")
+  expect_true(anyNA(result$r_pearson)) # the window without variation is covered
+})
+
+test_that("trs_crossdate gives infinite t-values for identical series only", {
+  y <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 2000, seed = 1)
+  set.seed(1)
+  similar <- y * exp(rnorm(60, 0, 0.02))
+
+  same <- trs_crossdate(y, y, sliding = FALSE, pb = FALSE)
+  close <- trs_crossdate(similar, y, sliding = FALSE, pb = FALSE)
+
+  expect_equal(c(same$t_St, same$t_BP, same$t_Ho), rep(Inf, 3))
+  expect_gt(close$r_pearson, 0.95)
+  expect_equal(close$t_St, trs_tSt(similar, y)$t_St[1, 1])
+  expect_equal(close$t_BP, trs_tbp(similar, y)$t_BP[1, 1])
+  expect_equal(close$t_Ho, trs_tho(similar, y)$t_Ho[1, 1])
+  expect_true(all(is.finite(c(close$t_St, close$t_BP, close$t_Ho))))
+})
+
+test_that("trs_crossdate is not affected by an extreme value outside the overlap", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 40, end_date = 40, seed = 1)
+  y <- trs_pseudo_rwl(n_series = 1, series_length = 100, end_date = 2000, seed = 2)
+  expected <- trs_crossdate(x, y, min_overlap = 40, pb = FALSE)
+  y["1901", 1] <- 1e7 # typing error
+
+  result <- trs_crossdate(x, y, min_overlap = 40, pb = FALSE)
+
+  outside <- result$first > 1901
+  expect_equal(result$r_pearson[outside], expected$r_pearson[outside])
+  expect_equal(result$t_St[outside], expected$t_St[outside])
+})

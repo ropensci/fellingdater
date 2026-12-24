@@ -92,3 +92,9 @@ test_that("trs_tho_transform input validation", {
     "Input data must have at least 2 rows to compute growth ratios"
   )
 })
+
+test_that("trs_tho_transform returns 100 * log10 of the growth ratio", {
+  x <- data.frame(a = c(1, 10, 1, 0, 2), row.names = 2001:2005)
+
+  expect_equal(trs_tho_transform(x)$a, c(NA, 100, -100, NA, NA))
+})

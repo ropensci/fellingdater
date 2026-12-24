@@ -52,9 +52,9 @@ trs_tbp_transform <- function(x) {
           not_na <- as.numeric(!is.na(x_padded))
           x_filled <- x_padded
           x_filled[is.na(x_padded)] <- 0
-          sum_x <- stats::filter(x_filled, k, sides = 2)
-          count_x <- stats::filter(not_na, k, sides = 2)
-          result_padded <- as.numeric(sum_x / count_x)
+          sum_x <- as.numeric(stats::filter(x_filled, k, sides = 2))
+          count_x <- as.numeric(stats::filter(not_na, k, sides = 2))
+          result_padded <- sum_x / count_x
           result_padded[count_x == 0] <- NA
 
           # Extract the original length portion (remove padding)

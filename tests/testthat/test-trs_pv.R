@@ -133,3 +133,15 @@ test_that("trs_pv p-values above 50% are two-tailed normal probabilities", {
   expect_gt(agree, 0.5)
   expect_equal(result$sgc_p[1, 1], 2 * (1 - pnorm((agree - 0.5) * 2 * sqrt(60))))
 })
+
+test_that("trs_pv counts synchronous and semi-synchronous changes", {
+  # changes of x: + - + 0 + ; changes of y: + + 0 0 -
+  x <- data.frame(a = c(1, 2, 1, 2, 2, 3), row.names = 2001:2006)
+  y <- data.frame(b = c(1, 2, 3, 3, 3, 2), row.names = 2001:2006)
+
+  result <- suppressWarnings(trs_pv(x, y, min_overlap = 5))
+
+  expect_equal(result$sgc[1, 1], 40)
+  expect_equal(result$ssgc[1, 1], 20)
+  expect_equal(result$glk[1, 1], 50)
+})
