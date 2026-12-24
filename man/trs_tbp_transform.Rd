@@ -17,6 +17,10 @@ Applies a 5-year centered moving average and computes the log index:
 \code{log(100 * value / MA5)}. Uses edge mirroring to maintain
 constant window size and avoid NA values.
 }
+\details{
+Missing rings recorded as zero are treated as NA: they have no defined
+logarithm and are left out of the moving average.
+}
 \examples{
 # Create sample data,
 trs <- trs_pseudo_rwl(n_series = 5, series_length = 100, end_date = c(2020, 2025))
