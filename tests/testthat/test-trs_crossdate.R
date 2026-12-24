@@ -119,3 +119,20 @@ test_that("trs_crossdate is stable for dplR rwl-class inputs", {
 
   expect_equal(result_rwl, result_data_frame)
 })
+
+test_that("trs_crossdate ignores series without measurements", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 2000, seed = 1)
+  y <- trs_pseudo_rwl(n_series = 1, series_length = 80, end_date = 2000, seed = 2)
+  expected <- trs_crossdate(x, y, pb = FALSE)
+  x$empty <- NA_real_
+  y$empty <- NA_real_
+
+  expect_no_warning(result <- trs_crossdate(x, y, pb = FALSE))
+
+  expect_equal(result, expected)
+
+  # the names of the other series do not change, also when they are the same
+  same <- cbind(x[1], x[1], x["empty"])
+  names(same) <- c("a", "a", "empty")
+  expect_setequal(trs_crossdate(same, y, pb = FALSE)$series, "a")
+})
