@@ -37,7 +37,8 @@ test series. If \code{NULL}, no additional sorting is applied beyond default ord
 Options are "r_pearson", "t_St", "t_BP", "t_Ho", "sgc", "ssgc", "glk".
 Default is \code{NULL}.}
 
-\item{pb}{Logical. If \code{TRUE} (default), displays a progress bar during computation.
+\item{pb}{Logical. If \code{TRUE} (default), displays a progress bar that advances
+per test series.
 Set to \code{FALSE} to suppress progress bar output, useful when calling the function
 programmatically or in non-interactive sessions.}
 }
@@ -62,6 +63,8 @@ A data frame with crossdating results containing the following columns:
 \item{glk}{Gleichläufigkeit (GLK) statistic}
 \item{glk_p}{GLK p-value}
 }
+If no position reaches \code{min_overlap}, a data frame without rows is returned, with
+a warning.
 }
 \description{
 This function performs crossdating analysis using a sliding window with

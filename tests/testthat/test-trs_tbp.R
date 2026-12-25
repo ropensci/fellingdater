@@ -119,6 +119,14 @@ test_that("trs_tbp handles edge cases with realistic data", {
   expect_true(all(is.na(result$t_BP)) || sum(!is.na(result$t_BP)) == 0)
 })
 
+test_that("trs_tbp returns NA when the overlap leaves no degrees of freedom", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 5, end_date = 2000, seed = 1)
+  y <- trs_pseudo_rwl(n_series = 1, series_length = 5, end_date = 2000, seed = 2)
+
+  expect_no_warning(result <- trs_tbp(x, y, min_overlap = 3))
+  expect_true(is.na(result$t_BP[1, 1]) && !is.nan(result$t_BP[1, 1]))
+})
+
 # Test 6: Transform parameter with realistic data
 test_that("trs_tbp transform parameter works with realistic data", {
   test_data <- setup_test_data()
@@ -133,6 +141,32 @@ test_that("trs_tbp transform parameter works with realistic data", {
   if (any(!is.na(result1$t_BP)) && any(!is.na(result2$t_BP))) {
     expect_false(identical(result1$t_BP, result2$t_BP))
   }
+})
+
+test_that("trs_tbp accepts transformed data without explicit row names", {
+  x <- trs_tbp_transform(data.frame(a = c(3, 5, 4, 6, 5, 7, 4, 5, 6, 8)))
+  y <- trs_tbp_transform(data.frame(b = c(2, 5, 3, 6, 4, 8, 4, 6, 6, 7)))
+  rownames(x) <- rownames(y) <- NULL
+
+  expect_equal(trs_tbp(x, y, min_overlap = 7, transform = FALSE)$overlap[1, 1], 10)
+})
+
+test_that("trs_tbp does not depend on the other series in the data frame", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 1960, seed = 1)
+  long <- trs_pseudo_rwl(n_series = 1, series_length = 120, end_date = 1990, seed = 2)
+  set.seed(1)
+  long[rownames(x), 1] <- x[[1]] * exp(rnorm(60, 0, 0.2))
+  short <- long
+  short[1:50, 1] <- NA
+  short_only <- short[51:120, , drop = FALSE]
+  both <- cbind(short, long)
+  names(both) <- c("short", "long")
+
+  alone <- trs_tbp(x, short_only, min_overlap = 30)$t_BP[1, 1]
+
+  expect_gt(alone, 2)
+  expect_equal(trs_tbp(x, both, min_overlap = 30)$t_BP[1, "short"], alone)
+  expect_equal(trs_crossdate(x, both, min_overlap = 30, sliding = FALSE, pb = FALSE)$t_BP[2], alone)
 })
 
 # Test 7: Missing values handling with realistic data
@@ -153,6 +187,19 @@ test_that("trs_tbp handles missing values in realistic data", {
   expect_true(all(!is.na(result$overlap))) # Overlap counts should be valid
   # Some t-values might be NA due to insufficient overlap, but structure should be intact
   expect_equal(dim(result$t_BP), c(3, 2))
+})
+
+test_that("trs_tbp still matches series that contain a missing (zero) ring", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 80, end_date = 2000, seed = 1)
+  set.seed(1)
+  y <- x * exp(rnorm(80, 0, 0.1))
+  complete <- trs_tbp(x, y, min_overlap = 30)$t_BP[1, 1]
+  x[40, 1] <- 0
+
+  result <- trs_tbp(x, y, min_overlap = 30)
+
+  expect_equal(result$t_BP[1, 1], complete, tolerance = 0.1)
+  expect_equal(result$overlap[1, 1], 79)
 })
 
 # Test 8: Rowname consistency
@@ -213,4 +260,18 @@ test_that("trs_tbp Baillie & Pilcher specific behavior", {
     })
     expect_true(all(decimal_places <= 2))
   }
+})
+
+test_that("trs_tbp uses overlap - 6 degrees of freedom", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 2000, seed = 1)
+  set.seed(1)
+  y <- x * exp(rnorm(60, 0, 0.3))
+
+  index <- function(w) {
+    padded <- c(w[3:2], w, w[59:58])
+    log(w / sapply(1:60, function(i) mean(padded[i:(i + 4)])))
+  }
+  r <- cor(index(x[[1]]), index(y[[1]]))
+
+  expect_equal(trs_tbp(x, y)$t_BP[1, 1], round(r * sqrt(60 - 6) / sqrt(1 - r^2), 2))
 })

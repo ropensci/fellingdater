@@ -58,7 +58,9 @@ Where \eqn{n} is the number of overlapping observations (original years, not gro
 The degrees of freedom are adjusted by subtracting 3 to account for the growth ratio transformation.
 
 Negative correlations are set to 0, and perfect correlations (|r| >= 1) result
-in infinite t-values to handle floating-point precision issues.
+in infinite t-values to handle floating-point precision issues. With 3
+overlapping observations no degrees of freedom are left and the t-value is
+\code{NA}.
 }
 \examples{
 \dontrun{

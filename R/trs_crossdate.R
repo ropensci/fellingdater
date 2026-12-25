@@ -21,7 +21,8 @@
 #'   test series. If `NULL`, no additional sorting is applied beyond default ordering.
 #'   Options are "r_pearson", "t_St", "t_BP", "t_Ho", "sgc", "ssgc", "glk".
 #'   Default is `NULL`.
-#' @param pb Logical. If `TRUE` (default), displays a progress bar during computation.
+#' @param pb Logical. If `TRUE` (default), displays a progress bar that advances
+#'   per test series.
 #'   Set to `FALSE` to suppress progress bar output, useful when calling the function
 #'   programmatically or in non-interactive sessions.
 #'
@@ -45,6 +46,8 @@
 #'   \item{glk}{Gleichläufigkeit (GLK) statistic}
 #'   \item{glk_p}{GLK p-value}
 #' }
+#' If no position reaches `min_overlap`, a data frame without rows is returned, with
+#' a warning.
 #'
 #' @details
 #' This function implements sliding window crossdating, a fundamental technique in
@@ -140,7 +143,6 @@
 #'
 #' @seealso \code{\link{trs_pv}}, \code{\link{trs_tbp}}, \code{\link{trs_tho}}
 #'
-#' @importFrom dplR rwl.stats
 #' @importFrom utils txtProgressBar setTxtProgressBar head
 #'
 #' @export
@@ -168,6 +170,10 @@ trs_crossdate <- function(
 
      x <- trs_trim(x)
      y <- trs_trim(y)
+
+     # Series without measurements have no position to report
+     x[colSums(!is.na(x)) == 0] <- NULL
+     y[colSums(!is.na(y)) == 0] <- NULL
 
      # Ensure row names are interpretable as years and in consecutive order
      check_consecutive(x)
@@ -211,279 +217,86 @@ trs_crossdate <- function(
      x_years <- as.integer(rownames(x))
      y_years <- as.integer(rownames(y))
 
-     # rwl.stats() expects class "rwl"; convert explicitly to avoid dplR's
-     # warning when it has to coerce a plain data.frame itself.
-     y_stats <- dplR::rwl.stats(dplR::as.rwl(y))[, 1:3]
-
-     # Pre-transform full series for efficiency
-     transformed_data <- list()
-     transformed_data$tbp_x <- trs_tbp_transform(x)
-     transformed_data$tbp_y <- trs_tbp_transform(y)
-     transformed_data$tho_x <- trs_tho_transform(x)
-     transformed_data$tho_y <- trs_tho_transform(y)
-
-     # Determine lags to test
-     if (sliding) {
-          y_range <- range(y_years)
-          # Define all lags where x can be positioned with min_overlap over y
-          min_lag <- y_range[1] - max(x_years) + min_overlap - 1
-          max_lag <- y_range[2] - min(x_years) - min_overlap + 1
-          lags_to_use <- min_lag:max_lag
-     } else {
-          lags_to_use <- 0
-     }
-
-     # Pre-calculate series statistics once (outside the loop)
-     x_series_stats <- lapply(colnames(x), function(series_name) {
-          series_years <- x_years[!is.na(x[, series_name])]
+     # Length, first and last measured year per series, by column position because
+     # series names are not necessarily unique
+     series_span <- function(df, years) {
+          ring_years <- lapply(df, function(series) years[!is.na(series)])
           list(
-               name = series_name,
-               length = length(series_years),
-               first_year = min(series_years),
-               last_year = max(series_years)
+               length = lengths(ring_years, use.names = FALSE),
+               first = vapply(ring_years, min, integer(1), USE.NAMES = FALSE),
+               last = vapply(ring_years, max, integer(1), USE.NAMES = FALSE)
           )
-     })
-     names(x_series_stats) <- colnames(x)
+     }
+     x_stats <- series_span(x, x_years)
+     y_stats <- series_span(y, y_years)
 
-     # Pre-allocate vectors for all result columns
-     # Estimate maximum possible results for pre-allocation
-     n_series <- ncol(x)
-     n_refs <- ncol(y)
-     max_combinations_per_lag <- n_series * n_refs
-     estimated_total <- length(lags_to_use) * max_combinations_per_lag
+     # Pre-transform full series, so that values at the edge of an overlap can use
+     # rings outside that overlap
+     x_sets <- crossdate_input(x)
+     y_sets <- crossdate_input(y)
 
-     # Pre-allocate vectors with estimated size
-     series_vec <- character(estimated_total)
-     length_vec <- integer(estimated_total)
-     first_vec <- integer(estimated_total)
-     last_vec <- integer(estimated_total)
-     reference_vec <- character(estimated_total)
-     ref_first_vec <- integer(estimated_total)
-     ref_last_vec <- integer(estimated_total)
-     overlap_vec <- integer(estimated_total)
-     r_pearson_vec <- numeric(estimated_total)
-     t_St_vec <- numeric(estimated_total)
-     t_BP_vec <- numeric(estimated_total)
-     t_Ho_vec <- numeric(estimated_total)
-     sgc_vec <- numeric(estimated_total)
-     ssgc_vec <- numeric(estimated_total)
-     sgc_p_vec <- numeric(estimated_total)
-     glk_vec <- numeric(estimated_total)
-     glk_p_vec <- numeric(estimated_total)
-
-     # Counter for actual results
-     result_count <- 0
-
-     if (pb) {
-          # Initiate progress bar
-          pbar <- utils::txtProgressBar(
-               min = 0,
-               max = length(lags_to_use),
-               style = 3,
-               char = "="
-          )
-          progress <- 0
-          on.exit(close(pbar), add = TRUE)
+     # A lag is the number of years added to x. In matrix terms, ring p of x is
+     # compared with ring p + shift of y.
+     shift_at_lag_0 <- x_years[1] - y_years[1]
+     shifts <- if (sliding) {
+          c(-nrow(x), nrow(y))
+     } else {
+          c(shift_at_lag_0, shift_at_lag_0)
      }
 
-     # Process each lag
-     for (lag in lags_to_use) {
-          # Shift x years
-          x_shifted_years <- x_years + lag
-          common_years <- intersect(x_shifted_years, y_years)
+     if (pb) {
+          pbar <- utils::txtProgressBar(max = ncol(x), style = 3, char = "=")
+     }
 
-          if (length(common_years) < min_overlap) {
-               # Update progress bar even if no processing
-               progress <- progress + 1
-               utils::setTxtProgressBar(pb, progress)
-               next
-          }
-
-          # Get indices for subsetting
-          x_idx <- match(common_years - lag, rownames(x))
-          y_idx <- match(common_years, rownames(y))
-
-          # Subset original data
-          x_sub <- x[x_idx, , drop = FALSE]
-          y_sub <- y[y_idx, , drop = FALSE]
-          rownames(x_sub) <- as.character(common_years)
-          rownames(y_sub) <- as.character(common_years)
-
-          # Compute Parallel Variation (PV) statistics
-          pv_result <- suppressWarnings(
-               trs_pv(
-                    x_sub,
-                    y_sub,
-                    min_overlap = min_overlap,
-                    prob = TRUE,
-                    as_df = FALSE
-               )
+     # Slide each test series along all references
+     windows <- lapply(seq_len(ncol(x)), function(i) {
+          win <- slide_series(
+               lapply(x_sets, function(set) set[, i]),
+               y_sets,
+               shifts = shifts,
+               min_overlap = min_overlap
           )
-
-          # Compute Baillie & Pilcher t-values
-          # Subset pre-transformed data
-          tbp_x_sub <- transformed_data$tbp_x[x_idx, , drop = FALSE]
-          tbp_y_sub <- transformed_data$tbp_y[y_idx, , drop = FALSE]
-          rownames(tbp_x_sub) <- as.character(common_years)
-          rownames(tbp_y_sub) <- as.character(common_years)
-
-          tbp_result <- trs_tbp(
-               tbp_x_sub,
-               tbp_y_sub,
-               min_overlap = min_overlap,
-               as_df = FALSE,
-               transform = FALSE
-          )
-
-          # Compute Hollstein t-values
-          # Subset pre-transformed data
-          tho_x_sub <- transformed_data$tho_x[x_idx, , drop = FALSE]
-          tho_y_sub <- transformed_data$tho_y[y_idx, , drop = FALSE]
-          rownames(tho_x_sub) <- as.character(common_years)
-          rownames(tho_y_sub) <- as.character(common_years)
-
-          tho_result <- trs_tho(
-               tho_x_sub,
-               tho_y_sub,
-               min_overlap = min_overlap,
-               as_df = FALSE,
-               transform = FALSE
-          )
-
-          # Compute Pearson correlation and associated t-values
-          cor_result <- trs_tSt(
-               x_sub,
-               y_sub,
-               min_overlap = min_overlap,
-               as_df = FALSE
-          )
-
-          # Find valid combinations (vectorized approach)
-          valid_combinations <- which(
-               !is.na(pv_result$overlap) & pv_result$overlap >= min_overlap,
-               arr.ind = TRUE
-          )
-
-          if (nrow(valid_combinations) > 0) {
-               for (k in seq_len(nrow(valid_combinations))) {
-                    i <- valid_combinations[k, 1]
-                    j <- valid_combinations[k, 2]
-
-                    series_name <- colnames(x_sub)[i]
-                    ref_name <- colnames(y_sub)[j]
-
-                    # Use pre-calculated stats
-                    series_stats <- x_series_stats[[series_name]]
-                    series_first <- series_stats$first_year + lag
-                    series_last <- series_stats$last_year + lag
-
-                    # Get reference positions
-                    ref_first <- y_stats[y_stats$series == ref_name, "first"]
-                    ref_last <- y_stats[y_stats$series == ref_name, "last"]
-
-                    # Increment counter and store values
-                    result_count <- result_count + 1
-
-                    # Grow vectors if needed (should be rare with good estimation)
-                    if (result_count > length(series_vec)) {
-                         new_size <- length(series_vec) * 2
-                         length(series_vec) <- new_size
-                         length(length_vec) <- new_size
-                         length(first_vec) <- new_size
-                         length(last_vec) <- new_size
-                         length(reference_vec) <- new_size
-                         length(ref_first_vec) <- new_size
-                         length(ref_last_vec) <- new_size
-                         length(overlap_vec) <- new_size
-                         length(r_pearson_vec) <- new_size
-                         length(t_St_vec) <- new_size
-                         length(t_BP_vec) <- new_size
-                         length(t_Ho_vec) <- new_size
-                         length(sgc_vec) <- new_size
-                         length(ssgc_vec) <- new_size
-                         length(sgc_p_vec) <- new_size
-                         length(glk_vec) <- new_size
-                         length(glk_p_vec) <- new_size
-                    }
-
-                    # Store values at current position
-                    series_vec[result_count] <- series_name
-                    length_vec[result_count] <- series_stats$length
-                    first_vec[result_count] <- series_first
-                    last_vec[result_count] <- series_last
-                    reference_vec[result_count] <- ref_name
-                    ref_first_vec[result_count] <- ref_first
-                    ref_last_vec[result_count] <- ref_last
-                    overlap_vec[result_count] <- pv_result$overlap[i, j]
-                    r_pearson_vec[result_count] <- cor_result$r_pearson[i, j]
-                    t_St_vec[result_count] <- cor_result$t_St[i, j]
-                    t_BP_vec[result_count] <- tbp_result$t_BP[i, j]
-                    t_Ho_vec[result_count] <- tho_result$t_Ho[i, j]
-                    sgc_vec[result_count] <- pv_result$sgc[i, j]
-                    ssgc_vec[result_count] <- pv_result$ssgc[i, j]
-                    sgc_p_vec[result_count] <- pv_result$sgc_p[i, j]
-                    glk_vec[result_count] <- pv_result$glk[i, j]
-                    glk_p_vec[result_count] <- pv_result$glk_p[i, j]
-               }
-          }
-
+          win$series <- rep(i, length(win$ref))
           if (pb) {
-               # Update progress bar
-               progress <- progress + 1
-               utils::setTxtProgressBar(pbar, progress)
+               utils::setTxtProgressBar(pbar, i)
           }
-     }
+          win
+     })
+     windows <- lapply(
+          stats::setNames(nm = names(windows[[1]])),
+          function(column) unlist(lapply(windows, `[[`, column))
+     )
 
      if (pb) {
-          # Close progress bar
           close(pbar)
           cat("\nProcessing crossdate results...\n")
      }
 
-     # Create final data.frame once at the end
-     if (result_count > 0) {
-          # Trim vectors to actual size
-          series_vec <- series_vec[1:result_count]
-          length_vec <- length_vec[1:result_count]
-          first_vec <- first_vec[1:result_count]
-          last_vec <- last_vec[1:result_count]
-          reference_vec <- reference_vec[1:result_count]
-          ref_first_vec <- ref_first_vec[1:result_count]
-          ref_last_vec <- ref_last_vec[1:result_count]
-          overlap_vec <- overlap_vec[1:result_count]
-          r_pearson_vec <- r_pearson_vec[1:result_count]
-          t_St_vec <- t_St_vec[1:result_count]
-          t_BP_vec <- t_BP_vec[1:result_count]
-          t_Ho_vec <- t_Ho_vec[1:result_count]
-          sgc_vec <- sgc_vec[1:result_count]
-          ssgc_vec <- ssgc_vec[1:result_count]
-          sgc_p_vec <- sgc_p_vec[1:result_count]
-          glk_vec <- glk_vec[1:result_count]
-          glk_p_vec <- glk_p_vec[1:result_count]
+     if (length(windows$ref) > 0) {
+          i <- windows$series
+          j <- windows$ref
+          lag <- windows$shift - shift_at_lag_0
 
           results_df <- data.frame(
-               series = series_vec,
-               length = length_vec,
-               first = first_vec,
-               last = last_vec,
-               reference = reference_vec,
-               ref_first = ref_first_vec,
-               ref_last = ref_last_vec,
-               overlap = overlap_vec,
-               r_pearson = r_pearson_vec,
-               t_St = t_St_vec,
-               t_BP = t_BP_vec,
-               t_Ho = t_Ho_vec,
-               sgc = sgc_vec,
-               ssgc = ssgc_vec,
-               sgc_p = sgc_p_vec,
-               glk = glk_vec,
-               glk_p = glk_p_vec,
+               series = colnames(x)[i],
+               length = x_stats$length[i],
+               first = x_stats$first[i] + lag,
+               last = x_stats$last[i] + lag,
+               reference = colnames(y)[j],
+               ref_first = y_stats$first[j],
+               ref_last = y_stats$last[j],
+               overlap = windows$overlap,
+               crossdate_statistics(windows),
                stringsAsFactors = FALSE
           )
 
           # Apply default sorting (by series, reference, first)
-          ord_idx <- with(results_df, order(series, reference, first))
+          # (sorting factors is much faster than sorting character vectors; lag, j
+          # and i order the rows of series that share a name)
+          ord_idx <- with(
+               results_df,
+               order(factor(series), factor(reference), first, lag, j, i)
+          )
           results_df <- results_df[ord_idx, ]
           rownames(results_df) <- NULL
 
@@ -530,7 +343,28 @@ trs_crossdate <- function(
                rownames(results_df) <- NULL
           }
      } else {
-          results_df <- data.frame()
+          warning(
+               "No series in 'x' overlaps a reference in 'y' by at least `min_overlap` years."
+          )
+          results_df <- data.frame(
+               series = character(),
+               length = integer(),
+               first = integer(),
+               last = integer(),
+               reference = character(),
+               ref_first = integer(),
+               ref_last = integer(),
+               overlap = integer(),
+               r_pearson = numeric(),
+               t_St = numeric(),
+               t_BP = numeric(),
+               t_Ho = numeric(),
+               sgc = numeric(),
+               ssgc = numeric(),
+               sgc_p = numeric(),
+               glk = numeric(),
+               glk_p = numeric()
+          )
      }
 
      return(results_df)

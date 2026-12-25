@@ -12,8 +12,9 @@ sgc_for_plot(x, y)
 \item{y}{A \code{data.frame} with one column of ring-width values and years as row names.}
 }
 \value{
-A \code{data.frame} with two columns:
-\item{pv_logi}{Logical vector indicating synchronous growth changes (TRUE) or not (FALSE)}
+A \code{data.frame} with three columns:
+\item{sgc_logi}{Logical vector indicating synchronous growth changes (TRUE) or not (FALSE)}
+\item{ssgc_logi}{Logical vector indicating semi-synchronous growth changes (TRUE) or not (FALSE)}
 \item{year}{Numeric vector of years corresponding to the logical values}
 }
 \description{

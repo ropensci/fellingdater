@@ -1,12 +1,16 @@
 #' Pre-transform tree-ring series using Baillie & Pilcher method
 #'
 #' Applies a 5-year centered moving average and computes the log index:
-#' \code{log(100 * value / MA5)}. Uses edge mirroring to maintain
-#' constant window size and avoid NA values.
+#' \code{log(100 * value / MA5)}. Two rings are mirrored at both ends of each
+#' series to maintain a constant window size and avoid NA values.
 #'
 #' @param x A rwl-style data frame.
 #'
-#' @return A matrix of log-transformed index values.
+#' @return A data frame of log-transformed index values.
+#'
+#' @details
+#' Missing rings recorded as zero are treated as NA: they have no defined
+#' logarithm and are left out of the moving average.
 #'
 #' @examples
 #' # Create sample data,
@@ -18,11 +22,17 @@
 trs_tbp_transform <- function(x) {
      stopifnot(is.data.frame(x), all(sapply(x, is.numeric)))
 
-     mov_av_tbp <- function(x, w = 5) {
-          n <- length(x)
-          if (n < 3) {
-               return(rep(NA, n))
+     mov_av_tbp <- function(series, w = 5) {
+          # Restrict to the span of the series itself, so that the result does not
+          # depend on the span of the other series in the data frame
+          measured <- which(!is.na(series))
+          result <- rep(NA_real_, length(series))
+          if (length(measured) < 3) {
+               return(result)
           } # Handle very short series
+          span <- min(measured):max(measured)
+          x <- series[span]
+          n <- length(x)
 
           # Mirror padding: reflect 2 values at each edge
           # For a 5-point window, we need 2 extra points on each side
@@ -42,19 +52,21 @@ trs_tbp_transform <- function(x) {
           not_na <- as.numeric(!is.na(x_padded))
           x_filled <- x_padded
           x_filled[is.na(x_padded)] <- 0
-          sum_x <- stats::filter(x_filled, k, sides = 2)
-          count_x <- stats::filter(not_na, k, sides = 2)
-          result_padded <- as.numeric(sum_x / count_x)
+          sum_x <- as.numeric(stats::filter(x_filled, k, sides = 2))
+          count_x <- as.numeric(stats::filter(not_na, k, sides = 2))
+          result_padded <- sum_x / count_x
           result_padded[count_x == 0] <- NA
 
           # Extract the original length portion (remove padding)
-          result <- result_padded[(pad_size + 1):(pad_size + n)]
+          result[span] <- result_padded[(pad_size + 1):(pad_size + n)]
 
           return(result)
      }
 
-     ma <- apply(as.matrix(x), 2, mov_av_tbp)
-     log_trans <- suppressWarnings(log(100 * as.matrix(x) / ma))
+     widths <- as.matrix(x)
+     widths[widths <= 0] <- NA
+     ma <- apply(widths, 2, mov_av_tbp)
+     log_trans <- log(100 * widths / ma)
      rownames(log_trans) <- rownames(x)
      return(data.frame(log_trans))
 }
