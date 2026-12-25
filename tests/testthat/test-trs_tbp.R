@@ -155,6 +155,19 @@ test_that("trs_tbp handles missing values in realistic data", {
   expect_equal(dim(result$t_BP), c(3, 2))
 })
 
+test_that("trs_tbp still matches series that contain a missing (zero) ring", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 80, end_date = 2000, seed = 1)
+  set.seed(1)
+  y <- x * exp(rnorm(80, 0, 0.1))
+  complete <- trs_tbp(x, y, min_overlap = 30)$t_BP[1, 1]
+  x[40, 1] <- 0
+
+  result <- trs_tbp(x, y, min_overlap = 30)
+
+  expect_equal(result$t_BP[1, 1], complete, tolerance = 0.1)
+  expect_equal(result$overlap[1, 1], 79)
+})
+
 # Test 8: Rowname consistency
 test_that("trs_tbp requires proper rownames", {
   test_data <- setup_test_data()
