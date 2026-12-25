@@ -233,17 +233,17 @@ trs_crossdate <- function(
           lags_to_use <- 0
      }
 
-     # Pre-calculate series statistics once (outside the loop)
-     x_series_stats <- lapply(colnames(x), function(series_name) {
-          series_years <- x_years[!is.na(x[, series_name])]
+     # Pre-calculate series statistics once (outside the loop), by position
+     # because series names are not necessarily unique
+     x_series_stats <- lapply(seq_along(x), function(i) {
+          series_years <- x_years[!is.na(x[[i]])]
           list(
-               name = series_name,
+               name = colnames(x)[i],
                length = length(series_years),
                first_year = min(series_years),
                last_year = max(series_years)
           )
      })
-     names(x_series_stats) <- colnames(x)
 
      # Pre-allocate vectors for all result columns
      # Estimate maximum possible results for pre-allocation
@@ -373,13 +373,13 @@ trs_crossdate <- function(
                     ref_name <- colnames(y_sub)[j]
 
                     # Use pre-calculated stats
-                    series_stats <- x_series_stats[[series_name]]
+                    series_stats <- x_series_stats[[i]]
                     series_first <- series_stats$first_year + lag
                     series_last <- series_stats$last_year + lag
 
                     # Get reference positions
-                    ref_first <- y_stats[y_stats$series == ref_name, "first"]
-                    ref_last <- y_stats[y_stats$series == ref_name, "last"]
+                    ref_first <- y_stats[j, "first"]
+                    ref_last <- y_stats[j, "last"]
 
                     # Increment counter and store values
                     result_count <- result_count + 1

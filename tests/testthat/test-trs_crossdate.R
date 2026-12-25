@@ -102,6 +102,31 @@ test_that("trs_crossdate self-comparison", {
   }
 })
 
+test_that("trs_crossdate keeps references with duplicate names apart", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 2000, seed = 1)
+  y <- trs_pseudo_rwl(n_series = 2, series_length = 100, end_date = 2000, seed = 2)
+  y[1:20, 2] <- NA
+  names(y) <- c("ref", "ref")
+
+  expect_no_warning(result <- trs_crossdate(x, y, sliding = FALSE, pb = FALSE))
+
+  expect_setequal(result$ref_first, c(1901, 1921))
+})
+
+test_that("trs_crossdate keeps test series with duplicate names", {
+  x <- trs_pseudo_rwl(n_series = 2, series_length = 40, end_date = 40, seed = 1)
+  y <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 2000, seed = 2)
+  x[1:5, 2] <- NA
+  separate <- trs_crossdate(x, y, min_overlap = 30, pb = FALSE)
+  names(x) <- c("a", "a")
+
+  result <- trs_crossdate(x, y, min_overlap = 30, pb = FALSE)
+
+  expect_equal(nrow(result), nrow(separate))
+  expect_equal(sort(result$r_pearson), sort(separate$r_pearson))
+  expect_equal(table(result$length), table(separate$length))
+})
+
 test_that("trs_crossdate is stable for dplR rwl-class inputs", {
   x <- trs_pseudo_rwl(n_series = 2, series_length = c(50, 60), end_date = 2000)
   y <- trs_pseudo_rwl(n_series = 2, series_length = c(75, 90), end_date = 2000)
