@@ -119,6 +119,14 @@ test_that("trs_tbp handles edge cases with realistic data", {
   expect_true(all(is.na(result$t_BP)) || sum(!is.na(result$t_BP)) == 0)
 })
 
+test_that("trs_tbp returns NA when the overlap leaves no degrees of freedom", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 5, end_date = 2000, seed = 1)
+  y <- trs_pseudo_rwl(n_series = 1, series_length = 5, end_date = 2000, seed = 2)
+
+  expect_no_warning(result <- trs_tbp(x, y, min_overlap = 3))
+  expect_true(is.na(result$t_BP[1, 1]) && !is.nan(result$t_BP[1, 1]))
+})
+
 # Test 6: Transform parameter with realistic data
 test_that("trs_tbp transform parameter works with realistic data", {
   test_data <- setup_test_data()
@@ -213,4 +221,18 @@ test_that("trs_tbp Baillie & Pilcher specific behavior", {
     })
     expect_true(all(decimal_places <= 2))
   }
+})
+
+test_that("trs_tbp uses overlap - 6 degrees of freedom", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 2000, seed = 1)
+  set.seed(1)
+  y <- x * exp(rnorm(60, 0, 0.3))
+
+  index <- function(w) {
+    padded <- c(w[3:2], w, w[59:58])
+    log(w / sapply(1:60, function(i) mean(padded[i:(i + 4)])))
+  }
+  r <- cor(index(x[[1]]), index(y[[1]]))
+
+  expect_equal(trs_tbp(x, y)$t_BP[1, 1], round(r * sqrt(60 - 6) / sqrt(1 - r^2), 2))
 })

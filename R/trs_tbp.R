@@ -46,7 +46,8 @@
 #' subtracting 4 to account for degrees of freedom lost in the moving average.
 #'
 #' Negative correlations are set to 0, and perfect correlations (|r| = 1) result
-#' in infinite t-values.
+#' in infinite t-values. With 6 or fewer overlapping observations no degrees of
+#' freedom are left and the t-value is `NA`.
 #'
 #' @references
 #' Baillie, M.G.L. & Pilcher, J.R. (1973). A simple crossdating program for
@@ -87,7 +88,7 @@ trs_tbp <- function(x, y = NULL, min_overlap = 50, as_df = FALSE, transform = TR
   }
 
   common_years <- intersect(rownames(x), rownames(y))
-  if (length(common_years) < 5) {
+  if (length(common_years) < 3) {
     stop("Not enough overlapping years between 'x' and 'y'")
   }
 
@@ -124,12 +125,14 @@ trs_tbp <- function(x, y = NULL, min_overlap = 50, as_df = FALSE, transform = TR
 
       if (ovl >= min_overlap) {
         r <- suppressWarnings(stats::cor(xi[shared], yj[shared], method = "pearson"))
-        if (!is.na(r) && abs(r) >= 0.99999) {
-          tbp_mat[i, j] <- sign(r) * Inf
-        } else {
-          if (is.na(r) || r < 0) r <- 0
-          adj_ovl <- max(ovl - 4, 1)
-          tbp_mat[i, j] <- round(r * sqrt(adj_ovl - 2) / sqrt(1 - r^2), 2)
+        if (is.na(r) || r < 0) r <- 0
+        df_adj <- ovl - 4 - 2
+        if (df_adj > 0) {
+          tbp_mat[i, j] <- if (r >= 0.99999) {
+            Inf
+          } else {
+            round(r * sqrt(df_adj) / sqrt(1 - r^2), 2)
+          }
         }
       }
     }
