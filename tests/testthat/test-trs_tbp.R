@@ -135,6 +135,32 @@ test_that("trs_tbp transform parameter works with realistic data", {
   }
 })
 
+test_that("trs_tbp accepts transformed data without explicit row names", {
+  x <- trs_tbp_transform(data.frame(a = c(3, 5, 4, 6, 5, 7, 4, 5, 6, 8)))
+  y <- trs_tbp_transform(data.frame(b = c(2, 5, 3, 6, 4, 8, 4, 6, 6, 7)))
+  rownames(x) <- rownames(y) <- NULL
+
+  expect_equal(trs_tbp(x, y, min_overlap = 7, transform = FALSE)$overlap[1, 1], 10)
+})
+
+test_that("trs_tbp does not depend on the other series in the data frame", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 1960, seed = 1)
+  long <- trs_pseudo_rwl(n_series = 1, series_length = 120, end_date = 1990, seed = 2)
+  set.seed(1)
+  long[rownames(x), 1] <- x[[1]] * exp(rnorm(60, 0, 0.2))
+  short <- long
+  short[1:50, 1] <- NA
+  short_only <- short[51:120, , drop = FALSE]
+  both <- cbind(short, long)
+  names(both) <- c("short", "long")
+
+  alone <- trs_tbp(x, short_only, min_overlap = 30)$t_BP[1, 1]
+
+  expect_gt(alone, 2)
+  expect_equal(trs_tbp(x, both, min_overlap = 30)$t_BP[1, "short"], alone)
+  expect_equal(trs_crossdate(x, both, min_overlap = 30, sliding = FALSE, pb = FALSE)$t_BP[2], alone)
+})
+
 # Test 7: Missing values handling with realistic data
 test_that("trs_tbp handles missing values in realistic data", {
   # Create data with intentional missing values
