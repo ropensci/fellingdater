@@ -35,7 +35,7 @@ Student's t-statistics between all pairs of series from two tree-ring datasets."
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Compute Student's t-statistics from correlation coefficients</h1>
-      <small class="dont-index">Source: <a href="https://github.com/ropensci/fellingdater/blob/v1.3.0/R/trs_tSt.R" class="external-link"><code>R/trs_tSt.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/ropensci/fellingdater/blob/main/R/trs_tSt.R" class="external-link"><code>R/trs_tSt.R</code></a></small>
       <div class="d-none name"><code>trs_tSt.Rd</code></div>
     </div>
 
@@ -69,15 +69,15 @@ series pairs to compute statistics. Must be &gt;= 3. Default is 30.</p></dd>
 
 <dt id="arg-as-df">as_df<a class="anchor" aria-label="anchor" href="#arg-as-df"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, returns results as data frames. If <code>FALSE</code>,
-returns as matrices. Default is <code>TRUE</code>.</p></dd>
+returns as matrices. Default is <code>FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list containing:</p><dl><dt>r</dt>
+    <p>A list containing:</p><dl><dt>r_pearson</dt>
 <dd><p>Correlation coefficients between series pairs</p></dd>
 
-<dt>t</dt>
+<dt>t_St</dt>
 <dd><p>Student's t-statistics</p></dd>
 
 <dt>overlap</dt>
@@ -87,10 +87,10 @@ returns as matrices. Default is <code>TRUE</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The function computes Pearson correlation coefficients between all pairs of
-series from the two input datasets, then converts these to Student's t-statistics
-using the formula: t = r * sqrt(n-2) / sqrt(1-^2), where n is the number of
-overlapping observations.</p>
+    <p>The function aligns both datasets by their common years, computes Pearson
+correlation coefficients between all pairs of series, then converts these to
+Student's t-statistics using the formula: t = r * sqrt(n-2) / sqrt(1-r^2),
+where n is the number of overlapping observations.</p>
     </div>
 
     <div class="section level2">

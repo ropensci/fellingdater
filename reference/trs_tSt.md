@@ -29,17 +29,17 @@ trs_tSt(x, y = NULL, min_overlap = 30, as_df = FALSE)
 - as_df:
 
   Logical. If `TRUE`, returns results as data frames. If `FALSE`,
-  returns as matrices. Default is `TRUE`.
+  returns as matrices. Default is `FALSE`.
 
 ## Value
 
 A list containing:
 
-- r:
+- r_pearson:
 
   Correlation coefficients between series pairs
 
-- t:
+- t_St:
 
   Student's t-statistics
 
@@ -49,10 +49,11 @@ A list containing:
 
 ## Details
 
-The function computes Pearson correlation coefficients between all pairs
-of series from the two input datasets, then converts these to Student's
-t-statistics using the formula: t = r \* sqrt(n-2) / sqrt(1-^2), where n
-is the number of overlapping observations.
+The function aligns both datasets by their common years, computes
+Pearson correlation coefficients between all pairs of series, then
+converts these to Student's t-statistics using the formula: t = r \*
+sqrt(n-2) / sqrt(1-r^2), where n is the number of overlapping
+observations.
 
 ## Examples
 
