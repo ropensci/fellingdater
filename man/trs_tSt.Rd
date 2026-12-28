@@ -16,13 +16,13 @@ series as columns). All columns must be numeric.}
 series pairs to compute statistics. Must be >= 3. Default is 30.}
 
 \item{as_df}{Logical. If \code{TRUE}, returns results as data frames. If \code{FALSE},
-returns as matrices. Default is \code{TRUE}.}
+returns as matrices. Default is \code{FALSE}.}
 }
 \value{
 A list containing:
 \describe{
-\item{r}{Correlation coefficients between series pairs}
-\item{t}{Student's t-statistics}
+\item{r_pearson}{Correlation coefficients between series pairs}
+\item{t_St}{Student's t-statistics}
 \item{overlap}{Number of overlapping years between series pairs}
 }
 }
@@ -31,10 +31,10 @@ This function computes correlation coefficients and their corresponding
 Student's t-statistics between all pairs of series from two tree-ring datasets.
 }
 \details{
-The function computes Pearson correlation coefficients between all pairs of
-series from the two input datasets, then converts these to Student's t-statistics
-using the formula: t = r * sqrt(n-2) / sqrt(1-^2), where n is the number of
-overlapping observations.
+The function aligns both datasets by their common years, computes Pearson
+correlation coefficients between all pairs of series, then converts these to
+Student's t-statistics using the formula: t = r * sqrt(n-2) / sqrt(1-r^2),
+where n is the number of overlapping observations.
 }
 \examples{
 # Create sample data,
