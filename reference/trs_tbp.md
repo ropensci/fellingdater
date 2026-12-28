@@ -66,12 +66,12 @@ Depending on `as_df` parameter:
 
 The Baillie & Pilcher method involves:
 
-1.  Alignment of series by common years
+1.  Application of 5-year centered moving average to each series
 
-2.  Application of 5-year centered moving average to each series
-
-3.  Log transformation: \\\log(100 \times \text{value} / \text{moving
+2.  Log transformation: \\\log(100 \times \text{value} / \text{moving
     average})\\
+
+3.  Alignment of series by common years
 
 4.  Computation of Pearson correlation between transformed series
 

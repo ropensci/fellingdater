@@ -95,9 +95,9 @@ Default is <code>TRUE</code>.</p></dd>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The Baillie &amp; Pilcher method involves:</p><ol><li><p>Alignment of series by common years</p></li>
-<li><p>Application of 5-year centered moving average to each series</p></li>
+    <p>The Baillie &amp; Pilcher method involves:</p><ol><li><p>Application of 5-year centered moving average to each series</p></li>
 <li><p>Log transformation: \(\log(100 \times \text{value} / \text{moving average})\)</p></li>
+<li><p>Alignment of series by common years</p></li>
 <li><p>Computation of Pearson correlation between transformed series</p></li>
 <li><p>Calculation of t-statistic: \(t = r \sqrt{(n-4-2)} / \sqrt{1-r^2}\)</p></li>
 </ol><p>Where \(n\) is the number of overlapping observations and is adjusted by
