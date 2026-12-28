@@ -20,6 +20,11 @@ trs_tbp_transform(x)
 
 A data frame of log-transformed index values.
 
+## Details
+
+Missing rings recorded as zero are treated as NA: they have no defined
+logarithm and are left out of the moving average.
+
 ## Examples
 
 ``` r
