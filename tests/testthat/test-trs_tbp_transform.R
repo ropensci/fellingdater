@@ -91,6 +91,16 @@ test_that("trs_tbp_transform handles NA values", {
   expect_true(any(is.finite(as.matrix(result))))
 })
 
+test_that("trs_tbp_transform treats rings of zero width as missing", {
+  zero <- data.frame(a = c(0, 2, 4, 3, 0, 6, 4, 5), row.names = 2001:2008)
+  missing <- data.frame(a = c(NA, 2, 4, 3, NA, 6, 4, 5), row.names = 2001:2008)
+
+  result <- trs_tbp_transform(zero)
+
+  expect_equal(which(is.na(result$a)), c(1, 5))
+  expect_equal(result, trs_tbp_transform(missing))
+})
+
 test_that("trs_tbp_transform input validation", {
   # Non-data.frame input
   expect_error(trs_tbp_transform(c(1, 2, 3)))
