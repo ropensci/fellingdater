@@ -35,9 +35,9 @@
 #' @details
 #' The Baillie & Pilcher method involves:
 #' \enumerate{
-#'   \item Alignment of series by common years
 #'   \item Application of 5-year centered moving average to each series
 #'   \item Log transformation: \eqn{\log(100 \times \text{value} / \text{moving average})}
+#'   \item Alignment of series by common years
 #'   \item Computation of Pearson correlation between transformed series
 #'   \item Calculation of t-statistic: \eqn{t = r \sqrt{(n-4-2)} / \sqrt{1-r^2}}
 #' }
@@ -91,15 +91,14 @@ trs_tbp <- function(x, y = NULL, min_overlap = 50, as_df = FALSE, transform = TR
     stop("Not enough overlapping years between 'x' and 'y'")
   }
 
-  x <- x[common_years, , drop = FALSE]
-  y <- y[common_years, , drop = FALSE]
-
+  # Transform before selecting the common years: the common years depend on all
+  # series, the transformation of a series should not
   if (transform) {
-    tbp_x <- trs_tbp_transform(x)
-    tbp_y <- trs_tbp_transform(y)
+    tbp_x <- trs_tbp_transform(x)[common_years, , drop = FALSE]
+    tbp_y <- trs_tbp_transform(y)[common_years, , drop = FALSE]
   } else {
-    tbp_x <- as.matrix(x)
-    tbp_y <- as.matrix(y)
+    tbp_x <- as.matrix(x[common_years, , drop = FALSE])
+    tbp_y <- as.matrix(y[common_years, , drop = FALSE])
   }
 
   nx <- ncol(tbp_x)

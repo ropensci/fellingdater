@@ -36,6 +36,32 @@ test_that("trs_tbp_transform basic functionality", {
   expect_true(any(is.finite(as.matrix(result[middle_rows, ]))))
 })
 
+test_that("trs_tbp_transform does not depend on the other series in the data frame", {
+  alone <- trs_pseudo_rwl(n_series = 1, series_length = 40, end_date = 1980, seed = 1)
+  years <- as.character(1920:2000)
+  wide <- data.frame(
+    short = alone[years, 1],
+    long = trs_pseudo_rwl(n_series = 1, series_length = 81, end_date = 2000, seed = 2)[[1]],
+    row.names = years
+  )
+
+  expect_equal(
+    trs_tbp_transform(wide)[rownames(alone), "short"],
+    trs_tbp_transform(alone)[[1]]
+  )
+})
+
+test_that("trs_tbp_transform mirrors the edges of each series", {
+  x <- data.frame(a = c(NA, NA, NA, 2, 4, 3, 5, 6, 4, NA), row.names = 2001:2010)
+
+  result <- trs_tbp_transform(x)
+
+  # first ring of the series: window is mirrored around the ring itself
+  expect_equal(result["2004", "a"], log(100 * 2 / mean(c(3, 4, 2, 4, 3))))
+  expect_equal(result["2009", "a"], log(100 * 4 / mean(c(5, 6, 4, 6, 5))))
+  expect_equal(which(is.na(result$a)), c(1, 2, 3, 10))
+})
+
 test_that("trs_tbp_transform handles NA values", {
   setup_test_data <- function() {
     x_data <- trs_pseudo_rwl(
