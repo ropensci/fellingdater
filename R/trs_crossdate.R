@@ -171,6 +171,10 @@ trs_crossdate <- function(
      x <- trs_trim(x)
      y <- trs_trim(y)
 
+     # Series without measurements have no position to report
+     x[colSums(!is.na(x)) == 0] <- NULL
+     y[colSums(!is.na(y)) == 0] <- NULL
+
      # Ensure row names are interpretable as years and in consecutive order
      check_consecutive(x)
      check_consecutive(y)
