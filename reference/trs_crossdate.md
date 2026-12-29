@@ -135,6 +135,9 @@ A data frame with crossdating results containing the following columns:
 
   GLK p-value
 
+If no position reaches `min_overlap`, a data frame without rows is
+returned, with a warning.
+
 ## Details
 
 This function implements sliding window crossdating, a fundamental
