@@ -104,7 +104,9 @@ If <code>FALSE</code>, assumes input data is already transformed. Default is <co
 </ol><p>Where \(n\) is the number of overlapping observations (original years, not growth ratios).
 The degrees of freedom are adjusted by subtracting 3 to account for the growth ratio transformation.</p>
 <p>Negative correlations are set to 0, and perfect correlations (|r| &gt;= 1) result
-in infinite t-values to handle floating-point precision issues.</p>
+in infinite t-values to handle floating-point precision issues. With 3
+overlapping observations no degrees of freedom are left and the t-value is
+<code>NA</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

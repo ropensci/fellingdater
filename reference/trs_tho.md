@@ -81,7 +81,8 @@ to account for the growth ratio transformation.
 
 Negative correlations are set to 0, and perfect correlations (\|r\|
 \>= 1) result in infinite t-values to handle floating-point precision
-issues.
+issues. With 3 overlapping observations no degrees of freedom are left
+and the t-value is `NA`.
 
 ## References
 
