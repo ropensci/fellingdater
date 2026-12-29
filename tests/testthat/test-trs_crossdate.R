@@ -32,6 +32,34 @@ test_that("trs_crossdate basic functionality", {
   expect_true(all(expected_cols %in% names(result)))
 })
 
+test_that("trs_crossdate returns no rows when no position reaches min_overlap", {
+  short <- trs_pseudo_rwl(n_series = 1, series_length = 20, end_date = 20, seed = 1)
+  undated <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 60, seed = 1)
+  ref <- trs_pseudo_rwl(n_series = 1, series_length = 100, end_date = 2000, seed = 2)
+
+  expect_warning(
+    result <- trs_crossdate(short, ref, min_overlap = 30, pb = FALSE),
+    "min_overlap"
+  )
+  expect_equal(nrow(result), 0)
+  expect_warning(
+    result <- trs_crossdate(undated, ref, sliding = FALSE, pb = FALSE),
+    "min_overlap"
+  )
+  expect_equal(nrow(result), 0)
+  expect_named(result, names(trs_crossdate(ref, ref, sliding = FALSE, pb = FALSE)))
+})
+
+test_that("trs_crossdate progress bar works when a position is skipped", {
+  short <- trs_pseudo_rwl(n_series = 1, series_length = 20, end_date = 20, seed = 1)
+  ref <- trs_pseudo_rwl(n_series = 1, series_length = 100, end_date = 2000, seed = 2)
+
+  capture.output(
+    result <- suppressWarnings(trs_crossdate(short, ref, min_overlap = 30, pb = TRUE))
+  )
+  expect_equal(nrow(result), 0)
+})
+
 test_that("trs_crossdate sliding window", {
   # Use package function to create realistic test data
   x <- trs_pseudo_rwl(n_series = 2, series_length = 50, end_date = 2000)

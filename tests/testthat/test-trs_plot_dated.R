@@ -188,3 +188,14 @@ test_that("handles different data structures", {
 
      expect_no_error(suppressWarnings(trs_plot_dated(x_df, y_df)))
 })
+
+test_that("trs_plot_dated errors when gaps leave less than 10 common years", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 12, end_date = 2000, seed = 1)
+  y <- trs_pseudo_rwl(n_series = 1, series_length = 40, end_date = 2000, seed = 2)
+  x[c(3, 5, 7), 1] <- NA
+
+  expect_error(suppressWarnings(trs_plot_dated(x, y)), "overlap less than 10 years")
+  # without the statistics there is nothing against drawing the series
+  expect_no_warning(plot <- trs_plot_dated(x, y, show_stats = FALSE))
+  expect_s3_class(plot, "ggplot")
+})

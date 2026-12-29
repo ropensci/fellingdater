@@ -62,6 +62,8 @@ A data frame with crossdating results containing the following columns:
 \item{glk}{Gleichläufigkeit (GLK) statistic}
 \item{glk_p}{GLK p-value}
 }
+If no position reaches \code{min_overlap}, a data frame without rows is returned, with
+a warning.
 }
 \description{
 This function performs crossdating analysis using a sliding window with
