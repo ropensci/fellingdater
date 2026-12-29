@@ -45,7 +45,9 @@
 #' The degrees of freedom are adjusted by subtracting 3 to account for the growth ratio transformation.
 #'
 #' Negative correlations are set to 0, and perfect correlations (|r| >= 1) result
-#' in infinite t-values to handle floating-point precision issues.
+#' in infinite t-values to handle floating-point precision issues. With 3
+#' overlapping observations no degrees of freedom are left and the t-value is
+#' `NA`.
 #'
 #' @references
 #' Hollstein, E. (1980). *Mitteleuropäische Eichenchronologie*. Verlag Philipp von Zabern, Mainz.
@@ -139,14 +141,16 @@ trs_tho <- function(
           method = "pearson"
         ))
 
-        if (!is.na(r) && abs(r) >= 0.999999) {
-          tho_mat[i, j] <- sign(r) * Inf
-        } else {
-          if (is.na(r) || r < 0) {
-            r <- 0
+        if (is.na(r) || r < 0) {
+          r <- 0
+        }
+        df_adj <- ovl - 3 # 2 - 1 degrees of freedom adjustment
+        if (df_adj > 0) {
+          tho_mat[i, j] <- if (r >= 0.999999) {
+            Inf
+          } else {
+            round(r * sqrt(df_adj) / sqrt(1 - r^2), 2)
           }
-          df_adj <- ovl - 3 # 2 - 1 degrees of freedom adjustment
-          tho_mat[i, j] <- round(r * sqrt(df_adj) / sqrt(1 - r^2), 2)
         }
       }
     }

@@ -187,3 +187,30 @@ test_that("trs_tho handles correlation edge cases with realistic data", {
     expect_true(any(abs(finite_t_values) > 5)) # High t-values expected
   }
 })
+
+test_that("trs_tho gives the t-statistic of the log growth ratios", {
+  x <- trs_pseudo_rwl(n_series = 1, series_length = 60, end_date = 2000, seed = 1)
+  set.seed(1)
+  y <- x * exp(rnorm(60, 0, 0.3))
+
+  # 59 growth ratios, so cor.test() has 60 - 3 degrees of freedom
+  expected <- cor.test(diff(log10(x[[1]])), diff(log10(y[[1]])))$statistic
+
+  expect_gt(expected, 1)
+  expect_equal(trs_tho(x, y)$t_Ho[1, 1], round(unname(expected), 2))
+})
+
+test_that("trs_tho returns NA when the overlap leaves no degrees of freedom", {
+  x <- data.frame(a = c(1, 2, 4), row.names = 2001:2003)
+  y <- data.frame(b = c(1, 3, 4), row.names = 2001:2003)
+
+  # two growth ratios are always perfectly correlated
+  expect_identical(trs_tho(x, y, min_overlap = 3)$t_Ho[1, 1], NA_real_)
+})
+
+test_that("trs_tho sets negative correlations to zero, also perfect ones", {
+  x <- data.frame(a = 2^c(0, 1, 0, 2, 0, 3, 1), row.names = 2001:2007)
+  y <- 1 / x
+
+  expect_equal(trs_tho(x, y, min_overlap = 3)$t_Ho[1, 1], 0)
+})
