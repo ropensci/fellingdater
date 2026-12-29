@@ -27,12 +27,17 @@ sgc_for_plot(x, y)
 
 ## Value
 
-A `data.frame` with two columns:
+A `data.frame` with three columns:
 
-- pv_logi:
+- sgc_logi:
 
   Logical vector indicating synchronous growth changes (TRUE) or not
   (FALSE)
+
+- ssgc_logi:
+
+  Logical vector indicating semi-synchronous growth changes (TRUE) or
+  not (FALSE)
 
 - year:
 
